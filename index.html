@@ -330,6 +330,40 @@ function doLogin() {
     section.style.display = allHidden ? 'none' : '';
   });
 
+  // Show role-appropriate screen views (Phase C)
+  // Parameters: requester vs approver view
+  var paramRequester = document.getElementById('param-requester-view');
+  var paramApprover = document.getElementById('param-approver-view');
+  if (paramRequester && paramApprover) {
+    if (window.currentUserRole === 'SUPER_ADMIN') {
+      paramRequester.style.display = 'none';
+      paramApprover.style.display = 'block';
+      document.getElementById('add-param-btn').style.display = 'inline-flex';
+      document.getElementById('request-param-btn').style.display = 'none';
+    } else {
+      paramRequester.style.display = 'block';
+      paramApprover.style.display = 'none';
+      document.getElementById('add-param-btn').style.display = 'none';
+      document.getElementById('request-param-btn').style.display = 'inline-flex';
+    }
+  }
+
+  // Manager Ratings: Manager submit vs BU/Super review
+  var managerView = document.getElementById('manager-view');
+  var reviewView = document.getElementById('review-view');
+  if (managerView && reviewView) {
+    if (window.currentUserRole === 'MANAGER') {
+      managerView.style.display = 'block';
+      reviewView.style.display = 'none';
+    } else if (window.currentUserRole === 'BU_ADMIN' || window.currentUserRole === 'SUPER_ADMIN') {
+      managerView.style.display = 'none';
+      reviewView.style.display = 'block';
+      if (window.currentUserRole === 'SUPER_ADMIN') {
+        document.getElementById('export-ratings-btn').style.display = 'inline-flex';
+      }
+    }
+  }
+
   document.getElementById('login-view').style.display  = 'none';
   document.getElementById('admin-layout').style.display = 'flex';
 
@@ -1156,24 +1190,78 @@ function doLogout() {
       <div id="screen-parameters" class="screen">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
           <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0;">Cohort Parameters</h3>
-          <button class="btn-primary" onclick="openRequestParam()">+ Request Parameter</button>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-primary" id="add-param-btn" onclick="openAddParamModal()" style="display:none;">+ Add Parameter</button>
+            <button class="btn-primary" id="request-param-btn" onclick="openRequestParamModal()">+ Request Parameter</button>
+          </div>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:20px;">
-          <div class="tab active">Live (12)</div>
-          <div class="tab">Pending Approval (3)</div>
-          <div class="tab">Rejected (1)</div>
+
+        <!-- REQUESTER VIEW (BU_ADMIN, HR_ADMIN) -->
+        <div id="param-requester-view">
+          <div style="display:flex;gap:6px;margin-bottom:20px;">
+            <div class="tab active" onclick="switchParamTab(event, 'live-params')">Live Parameters (12)</div>
+            <div class="tab" onclick="switchParamTab(event, 'my-requests')">My Requests (2)</div>
+          </div>
+
+          <!-- Live Parameters -->
+          <div id="live-params" style="display:block;">
+            <div class="card" style="overflow:hidden;">
+              <table>
+                <thead><tr><th>Parameter</th><th>Data Type</th><th>Acceptable Values</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>segment</strong></td><td>Enum</td><td>Mass, Fleets, Large CV, SME</td><td><span class="badge badge-active">Live</span></td></tr>
+                  <tr><td><strong>prime_growth</strong></td><td>Enum</td><td>Prime, Growth</td><td><span class="badge badge-active">Live</span></td></tr>
+                  <tr><td><strong>city_tier</strong></td><td>Enum</td><td>T1, T2, T3</td><td><span class="badge badge-active">Live</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- My Requests -->
+          <div id="my-requests" style="display:none;">
+            <div class="card" style="overflow:hidden;">
+              <table>
+                <thead><tr><th>Parameter</th><th>Data Type</th><th>Justification</th><th>Status</th><th>Requested On</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>channel_type</strong></td><td>Enum</td><td>Support multi-channel tracking for partnership programs</td><td><span class="badge badge-pending">Pending</span></td><td>Apr 3, 2026</td></tr>
+                  <tr><td><strong>zone_code</strong></td><td>String</td><td>Enable zone-based reporting and segmentation</td><td><span class="badge badge-active">Approved</span></td><td>Mar 28, 2026</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
-        <div class="card" style="overflow:hidden;">
-          <table>
-            <thead><tr><th>Parameter</th><th>Data Type</th><th>Acceptable Values</th><th>Status</th><th>Requested By</th><th>Approved By</th></tr></thead>
-            <tbody>
-              <tr><td><strong>segment</strong></td><td>Enum</td><td>Mass, Fleets, Large CV, SME</td><td><span class="badge badge-active">Live</span></td><td>Strategy Team</td><td>Super Admin</td></tr>
-              <tr><td><strong>prime_growth</strong></td><td>Enum</td><td>Prime, Growth</td><td><span class="badge badge-active">Live</span></td><td>HR Excellence</td><td>Super Admin</td></tr>
-              <tr><td><strong>tier</strong></td><td>Enum</td><td>Core, Emerging</td><td><span class="badge badge-active">Live</span></td><td>HR Excellence</td><td>Super Admin</td></tr>
-              <tr><td><strong>city_tier</strong></td><td>Enum</td><td>T1, T2, T3</td><td><span class="badge badge-active">Live</span></td><td>Strategy Team</td><td>Super Admin</td></tr>
-              <tr><td><strong>channel_type</strong></td><td>Enum</td><td>—</td><td><span class="badge badge-pending">Pending</span></td><td>priya.bu@pb.in</td><td>—</td></tr>
-            </tbody>
-          </table>
+
+        <!-- APPROVER VIEW (SUPER_ADMIN) -->
+        <div id="param-approver-view" style="display:none;">
+          <div style="display:flex;gap:6px;margin-bottom:20px;">
+            <div class="tab active" onclick="switchParamTab(event, 'all-params')">Live Parameters (12)</div>
+            <div class="tab" onclick="switchParamTab(event, 'pending-params')">Pending Requests <span style="background:#ffdad6;color:#93000a;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-left:6px;">3</span></div>
+          </div>
+
+          <!-- All Parameters (CRUD) -->
+          <div id="all-params" style="display:block;">
+            <div class="card" style="overflow:hidden;">
+              <table>
+                <thead><tr><th>Parameter</th><th>Data Type</th><th>Acceptable Values</th><th>Status</th><th>Requested By</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><strong>segment</strong></td><td>Enum</td><td>Mass, Fleets, Large CV, SME</td><td><span class="badge badge-active">Live</span></td><td>Auto-seeded</td><td><button class="btn-ghost" style="font-size:11px;" onclick="editParameter('segment')">Edit</button></td></tr>
+                  <tr><td><strong>prime_growth</strong></td><td>Enum</td><td>Prime, Growth</td><td><span class="badge badge-active">Live</span></td><td>Auto-seeded</td><td><button class="btn-ghost" style="font-size:11px;" onclick="editParameter('prime_growth')">Edit</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pending Requests (Approve/Reject) -->
+          <div id="pending-params" style="display:none;">
+            <div class="card" style="overflow:hidden;">
+              <table>
+                <thead><tr><th>Parameter</th><th>Data Type</th><th>Requested By</th><th>Date</th><th>Justification</th><th>Actions</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>channel_type</strong></td><td>Enum</td><td>priya.bu@pb.in (BU_ADMIN)</td><td>Apr 3</td><td>Multi-channel tracking support</td><td><button class="btn-ghost" style="font-size:11px;color:#003521;" onclick="approveParameter('channel_type')">Approve</button> <button class="btn-ghost" style="font-size:11px;color:#93000a;" onclick="rejectParameter('channel_type')">Reject</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2699,72 +2787,50 @@ function finalExpansionHTML() {
 
 <!-- ─── ENHANCED MANAGER RATING SCREEN ────────────────────────── -->
 <div id="screen-manager-ratings" class="screen">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-    <div>
-      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Submit Team Ratings — Apr 2026</h3>
-      <div style="font-size:13px;color:#747783;">Linear mapping: score / 5 × 100% = achievement (D11) • 7 of 12 rated</div>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <div style="background:#f2f4f6;border-radius:10px;padding:8px 14px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="height:8px;width:120px;background:#e1e2e5;border-radius:999px;overflow:hidden;">
-            <div style="height:100%;width:58%;background:#00296d;border-radius:999px;"></div>
-          </div>
-          <span style="font-size:12px;font-weight:600;color:#434652;">7 / 12</span>
-        </div>
+  <!-- MANAGER VIEW: Submit ratings for direct reports -->
+  <div id="manager-view">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <div>
+        <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Submit Team Ratings — Apr 2026</h3>
+        <div style="font-size:13px;color:#747783;">Rate your direct reports. Ratings submitted for approval.</div>
       </div>
-      <button class="btn-primary" onclick="saveAllRatings()">
-        <span class="material-symbols-outlined" style="font-size:16px;">save</span> Save All
+      <button class="btn-primary" onclick="submitAllRatings()">
+        <span class="material-symbols-outlined" style="font-size:16px;">send</span> Submit All
       </button>
     </div>
+    <div class="card" style="overflow:hidden;">
+      <table id="manager-ratings-table">
+        <thead><tr><th>RM Name</th><th>Code</th><th>Zone</th><th>Rating (1-10)</th><th>Comments</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Ankur Sharma</td><td>EMP-10042</td><td>North</td><td><input type="number" min="1" max="10" class="input" style="width:60px;"/></td><td><input class="input" placeholder="Feedback..."/></td><td><span class="badge badge-draft">Draft</span></td></tr>
+          <tr><td>Priya Menon</td><td>EMP-10091</td><td>South</td><td><input type="number" min="1" max="10" class="input" style="width:60px;"/></td><td><input class="input" placeholder="Feedback..."/></td><td><span class="badge badge-draft">Draft</span></td></tr>
+          <tr><td>Sneha Patel</td><td>EMP-10201</td><td>East</td><td><input type="number" min="1" max="10" class="input" style="width:60px;"/></td><td><input class="input" placeholder="Feedback..."/></td><td><span class="badge badge-draft">Draft</span></td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:16px;">
-    ${[
-      {name:'Ankur Sharma',id:'EMP-10042',role:'Senior RM — Motor',score:4,comment:'Strong APE performance, led zone in recruitment.',rated:true,perf:82.4},
-      {name:'Priya Menon',id:'EMP-10091',role:'RM — Health',score:3,comment:'Good activation numbers, needs to improve APE.',rated:true,perf:74.1},
-      {name:'Ravi Kumar',id:'EMP-10155',role:'RM — Motor (New)',score:0,comment:'',rated:false,perf:51.2},
-      {name:'Sneha Patel',id:'EMP-10201',role:'Senior RM — Life',score:5,comment:'Exceptional month. Exceeded all targets.',rated:true,perf:91.0},
-      {name:'Mohammed Ali',id:'EMP-10312',role:'RM — CL',score:0,comment:'',rated:false,perf:34.7},
-    ].map((emp,i) => `
-    <div class="card" style="padding:24px;position:relative;overflow:hidden;">
-      <div style="position:absolute;top:0;left:0;width:4px;bottom:0;background:${emp.rated?(emp.score>=4?'#4CAF50':emp.score>=3?'#FF9800':'#FF5252'):'#c4c6d4'};"></div>
-      <div style="display:flex;gap:20px;align-items:flex-start;">
-        <div style="flex-shrink:0;text-align:center;width:80px;">
-          <div style="width:52px;height:52px;background:${emp.rated?'#dae2ff':'#f2f4f6'};border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Manrope;font-weight:800;font-size:16px;color:${emp.rated?'#00296d':'#747783'};margin:0 auto 6px;">
-            ${emp.name.split(' ').map(n=>n[0]).join('')}
-          </div>
-          <div style="font-size:20px;font-weight:800;font-family:Manrope;color:${emp.perf>=80?'#003521':emp.perf>=65?'#e65100':'#93000a'}">${emp.perf}</div>
-          <div style="font-size:10px;color:#747783;">score</div>
-        </div>
-        <div style="flex:1;">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
-            <div>
-              <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#191c1e;">${emp.name}</div>
-              <div style="font-size:12px;color:#747783;">${emp.id} | ${emp.role}</div>
-            </div>
-            ${emp.rated ? `<span class="badge badge-active">Rated ${emp.score}/5</span>` : `<span class="badge badge-draft">Pending</span>`}
-          </div>
-          <div style="display:flex;gap:16px;align-items:center;">
-            <div>
-              <label class="label" style="margin-bottom:6px;">Rating (0–5) — D11: ×20 = achievement%</label>
-              <div style="display:flex;align-items:center;gap:12px;">
-                <div style="display:flex;gap:4px;" id="stars-${i}">
-                  ${[1,2,3,4,5].map(s=>`
-                  <span onclick="setRating(${i}, ${s})" style="font-size:24px;cursor:pointer;transition:transform 0.1s;" class="rating-star-${i}" data-val="${s}"
-                    onmouseenter="this.style.transform='scale(1.2)'" onmouseleave="this.style.transform=''">${emp.score>=s?'★':'☆'}</span>`).join('')}
-                </div>
-                <input type="number" min="0" max="5" step="0.5" value="${emp.score}" style="width:60px;" class="input" style="padding:6px 8px;font-size:15px;font-weight:700;" oninput="updateStars(${i}, this.value)" id="rating-input-${i}"/>
-                <span style="font-size:13px;font-weight:600;color:#00296d;" id="rating-pct-${i}">${emp.score ? Math.round(emp.score/5*100)+'%' : '—'}</span>
-              </div>
-            </div>
-            <div style="flex:1;">
-              <label class="label">Comments</label>
-              <input class="input" placeholder="Manager feedback for this period…" value="${emp.comment}" style="font-size:13px;"/>
-            </div>
-          </div>
-        </div>
+
+  <!-- BU_ADMIN / SUPER_ADMIN VIEW: Review & approve submitted ratings -->
+  <div id="review-view" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <div>
+        <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Manager Ratings — Review & Approve</h3>
+        <div style="font-size:13px;color:#747783;">12 managers, 87 of 120 RMs rated. Pending: 8</div>
       </div>
-    </div>`).join('')}
+      <button class="btn-ghost" id="export-ratings-btn" style="display:none;" onclick="showNotif('Ratings exported to Excel')">
+        <span class="material-symbols-outlined" style="font-size:16px;">download</span> Export
+      </button>
+    </div>
+    <div class="card" style="overflow:hidden;">
+      <table>
+        <thead><tr><th>Manager Name</th><th>Team Size</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Rajesh Kumar</td><td>8</td><td>7 / 8</td><td><span class="badge badge-pending">In Review</span></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRatingsDrawer('Rajesh Kumar')">Review</button></td></tr>
+          <tr><td>Priya Desai</td><td>6</td><td>6 / 6</td><td><span class="badge badge-active">Complete</span></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRatingsDrawer('Priya Desai')">Review</button></td></tr>
+          <tr><td>Mohammed Khan</td><td>5</td><td>3 / 5</td><td><span class="badge badge-draft">Pending</span></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRatingsDrawer('Mohammed Khan')">Review</button></td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -7620,6 +7686,151 @@ function testSpecialDeal() {
   showNotif('Rule test passed: Pattern matched 3 transactions');
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// PHASE C: REQUEST/APPROVAL WORKFLOWS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── Parameters Workflow (Phase C) ────────────────────────────────────────
+function switchParamTab(e, tabName) {
+  document.querySelectorAll('#screen-parameters .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#screen-parameters > div > div[id]').forEach(d => d.style.display = 'none');
+  e.target.classList.add('active');
+  var tab = document.getElementById(tabName);
+  if (tab) tab.style.display = 'block';
+}
+
+function openRequestParamModal() {
+  document.getElementById('request-param-overlay').style.display = 'flex';
+  document.getElementById('request-param-modal').style.display = 'flex';
+}
+
+function closeRequestParamModal() {
+  document.getElementById('request-param-overlay').style.display = 'none';
+  document.getElementById('request-param-modal').style.display = 'none';
+}
+
+function submitParamRequest() {
+  showNotif('Parameter request submitted. Awaiting Super Admin approval.');
+  closeRequestParamModal();
+}
+
+function openAddParamModal() {
+  document.getElementById('add-param-overlay').style.display = 'flex';
+  document.getElementById('add-param-modal').style.display = 'flex';
+}
+
+function closeAddParamModal() {
+  document.getElementById('add-param-overlay').style.display = 'none';
+  document.getElementById('add-param-modal').style.display = 'none';
+}
+
+function saveParameter() {
+  showNotif('Parameter added to live catalog');
+  closeAddParamModal();
+}
+
+function approveParameter(paramName) {
+  document.getElementById('approve-param-overlay').style.display = 'flex';
+  document.getElementById('approve-param-modal').style.display = 'flex';
+  document.getElementById('approve-param-modal').setAttribute('data-param', paramName);
+}
+
+function rejectParameter(paramName) {
+  document.getElementById('reject-param-overlay').style.display = 'flex';
+  document.getElementById('reject-param-modal').style.display = 'flex';
+  document.getElementById('reject-param-modal').setAttribute('data-param', paramName);
+}
+
+function confirmApproveParam() {
+  var param = document.getElementById('approve-param-modal').getAttribute('data-param');
+  showNotif('Parameter ' + param + ' approved and added to live catalog');
+  document.getElementById('approve-param-overlay').style.display = 'none';
+  document.getElementById('approve-param-modal').style.display = 'none';
+}
+
+function confirmRejectParam() {
+  var param = document.getElementById('reject-param-modal').getAttribute('data-param');
+  showNotif('Parameter ' + param + ' rejected. Requester notified.');
+  document.getElementById('reject-param-overlay').style.display = 'none';
+  document.getElementById('reject-param-modal').style.display = 'none';
+}
+
+function editParameter(paramName) {
+  showNotif('Editing parameter: ' + paramName);
+}
+
+// ── KPI Catalog Request Workflow (Phase C) ──────────────────────────────
+function openRequestKpiModal() {
+  document.getElementById('request-kpi-overlay').style.display = 'flex';
+  document.getElementById('request-kpi-modal').style.display = 'flex';
+}
+
+function closeRequestKpiModal() {
+  document.getElementById('request-kpi-overlay').style.display = 'none';
+  document.getElementById('request-kpi-modal').style.display = 'none';
+}
+
+function submitKpiRequest() {
+  showNotif('KPI request submitted. Awaiting Super Admin approval.');
+  closeRequestKpiModal();
+}
+
+function approveKpi(kpiCode) {
+  if (confirm('Approve KPI ' + kpiCode + '?')) {
+    showNotif('KPI ' + kpiCode + ' approved and added to catalog');
+  }
+}
+
+function rejectKpi(kpiCode) {
+  if (confirm('Reject KPI ' + kpiCode + '? Requester will be notified.')) {
+    showNotif('KPI ' + kpiCode + ' rejected. Requester notified.');
+  }
+}
+
+// ── Manager Ratings Workflow (Phase C) ───────────────────────────────────
+function switchRatingsTab(e, tabName) {
+  document.querySelectorAll('#screen-manager-ratings .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#screen-manager-ratings > div[id]').forEach(d => d.style.display = 'none');
+  e.target.classList.add('active');
+  var tab = document.getElementById(tabName);
+  if (tab) tab.style.display = 'block';
+}
+
+function submitAllRatings() {
+  if (confirm('Submit all ratings? You will not be able to edit after submission.')) {
+    document.querySelectorAll('#manager-ratings-table input').forEach(inp => inp.disabled = true);
+    showNotif('All ratings submitted successfully. Status: SUBMITTED');
+  }
+}
+
+function openRatingsDrawer(managerName) {
+  document.getElementById('ratings-drawer-overlay').style.display = 'block';
+  document.getElementById('ratings-drawer').style.display = 'flex';
+  document.getElementById('ratings-drawer-title').textContent = 'Ratings from ' + managerName;
+}
+
+function closeRatingsDrawer() {
+  document.getElementById('ratings-drawer-overlay').style.display = 'none';
+  document.getElementById('ratings-drawer').style.display = 'none';
+}
+
+function approveAllRatings() {
+  showNotif('All ratings approved. RMs notified.');
+  closeRatingsDrawer();
+}
+
+function sendBackRatings() {
+  document.getElementById('sendback-reason-overlay').style.display = 'flex';
+  document.getElementById('sendback-reason-modal').style.display = 'flex';
+}
+
+function confirmSendBack() {
+  showNotif('Ratings sent back for revision. Manager notified.');
+  document.getElementById('sendback-reason-overlay').style.display = 'none';
+  document.getElementById('sendback-reason-modal').style.display = 'none';
+  closeRatingsDrawer();
+}
+
 </script>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
@@ -7740,6 +7951,152 @@ function testSpecialDeal() {
     <button class="btn-ghost" onclick="testSpecialDeal()">Test Rule</button>
     <button class="btn-secondary" onclick="closeSpecialDealModal()">Cancel</button>
     <button class="btn-primary" onclick="saveSpecialDeal()">Save Rule</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- PHASE C: REQUEST/APPROVAL MODALS ═════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- Parameters: Request New Parameter Modal -->
+<div id="request-param-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeRequestParamModal()"></div>
+<div id="request-param-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Request New Parameter</span>
+    <button class="tms-modal-close" onclick="closeRequestParamModal()">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div><label class="label">Parameter Name *</label><input class="input" placeholder="e.g., channel_type"/></div>
+      <div><label class="label">Data Type *</label><select class="input"><option>Enum</option><option>String</option><option>Number</option><option>Date</option></select></div>
+      <div style="grid-column:1/-1;"><label class="label">Acceptable Values *</label><input class="input" placeholder="e.g., Online, Offline, Direct, Partner"/></div>
+      <div style="grid-column:1/-1;"><label class="label">Justification *</label><textarea class="input" rows="3" placeholder="Why do you need this parameter?"></textarea></div>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="closeRequestParamModal()">Cancel</button>
+    <button class="btn-primary" onclick="submitParamRequest()">Submit Request</button>
+  </div>
+</div>
+
+<!-- Parameters: Add Parameter Modal (Super Admin only) -->
+<div id="add-param-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeAddParamModal()"></div>
+<div id="add-param-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Add Parameter to Live Catalog</span>
+    <button class="tms-modal-close" onclick="closeAddParamModal()">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div><label class="label">Parameter Name *</label><input class="input" placeholder="e.g., channel_type"/></div>
+      <div><label class="label">Data Type *</label><select class="input"><option>Enum</option><option>String</option><option>Number</option><option>Date</option></select></div>
+      <div style="grid-column:1/-1;"><label class="label">Acceptable Values *</label><input class="input" placeholder="e.g., Online, Offline, Direct, Partner"/></div>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="closeAddParamModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveParameter()">Add Parameter</button>
+  </div>
+</div>
+
+<!-- Parameters: Approve Modal -->
+<div id="approve-param-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)document.getElementById('approve-param-modal').style.display='none'"></div>
+<div id="approve-param-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Approve Parameter Request</span>
+    <button class="tms-modal-close" onclick="document.getElementById('approve-param-overlay').style.display='none'; document.getElementById('approve-param-modal').style.display='none';">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="margin-bottom:16px;">
+      <label class="label">Approval Comment (optional)</label>
+      <textarea class="input" rows="3" placeholder="Add any notes for the requester..."></textarea>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="document.getElementById('approve-param-overlay').style.display='none'; document.getElementById('approve-param-modal').style.display='none';">Cancel</button>
+    <button class="btn-primary" onclick="confirmApproveParam()">Approve & Publish</button>
+  </div>
+</div>
+
+<!-- Parameters: Reject Modal -->
+<div id="reject-param-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)document.getElementById('reject-param-modal').style.display='none'"></div>
+<div id="reject-param-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Reject Parameter Request</span>
+    <button class="tms-modal-close" onclick="document.getElementById('reject-param-overlay').style.display='none'; document.getElementById('reject-param-modal').style.display='none';">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="margin-bottom:16px;">
+      <label class="label">Rejection Reason *</label>
+      <textarea class="input" rows="3" placeholder="Explain why this parameter is not needed..." style="border-color:#93000a;"></textarea>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="document.getElementById('reject-param-overlay').style.display='none'; document.getElementById('reject-param-modal').style.display='none';">Cancel</button>
+    <button class="btn-primary" style="background:#93000a;" onclick="confirmRejectParam()">Reject & Notify</button>
+  </div>
+</div>
+
+<!-- KPI: Request New KPI Modal -->
+<div id="request-kpi-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeRequestKpiModal()"></div>
+<div id="request-kpi-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Request New KPI</span>
+    <button class="tms-modal-close" onclick="closeRequestKpiModal()">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div><label class="label">KPI Code *</label><input class="input" placeholder="e.g., APE_CHANNEL"/></div>
+      <div><label class="label">KPI Name *</label><input class="input" placeholder="e.g., Channel-wise APE"/></div>
+      <div><label class="label">Category *</label><select class="input"><option>Revenue</option><option>Activity</option><option>Quality</option></select></div>
+      <div><label class="label">Measurement Unit *</label><input class="input" placeholder="e.g., INR, COUNT, %"/></div>
+      <div style="grid-column:1/-1;"><label class="label">Description</label><textarea class="input" rows="2" placeholder="What does this KPI measure?"></textarea></div>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="closeRequestKpiModal()">Cancel</button>
+    <button class="btn-primary" onclick="submitKpiRequest()">Submit Request</button>
+  </div>
+</div>
+
+<!-- Manager Ratings: Send Back Reason Modal -->
+<div id="sendback-reason-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)document.getElementById('sendback-reason-modal').style.display='none'"></div>
+<div id="sendback-reason-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Send Back for Revision</span>
+    <button class="tms-modal-close" onclick="document.getElementById('sendback-reason-overlay').style.display='none'; document.getElementById('sendback-reason-modal').style.display='none';">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="margin-bottom:16px;">
+      <label class="label">Reason for Revision *</label>
+      <textarea class="input" rows="3" placeholder="Explain what needs to be corrected..." style="border-color:#e65100;"></textarea>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="document.getElementById('sendback-reason-overlay').style.display='none'; document.getElementById('sendback-reason-modal').style.display='none';">Cancel</button>
+    <button class="btn-primary" style="background:#e65100;" onclick="confirmSendBack()">Send Back</button>
+  </div>
+</div>
+
+<!-- Manager Ratings: Review Drawer -->
+<div id="ratings-drawer-overlay" class="tms-drawer-overlay" style="display:none;" onclick="if(event.target===this)closeRatingsDrawer()"></div>
+<div id="ratings-drawer" class="tms-drawer" style="display:none;">
+  <div class="tms-drawer-header">
+    <div class="tms-drawer-title" id="ratings-drawer-title">Ratings from Manager</div>
+    <button class="tms-modal-close" onclick="closeRatingsDrawer()">✕</button>
+  </div>
+  <div class="tms-drawer-body">
+    <table style="width:100%;">
+      <thead><tr><th>RM Name</th><th>Rating (1-10)</th><th>Comments</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Rajesh Sharma</td><td>8</td><td>Excellent performance this quarter</td><td><span class="badge badge-pending">Submitted</span></td></tr>
+        <tr><td>Priya Kapoor</td><td>7</td><td>Good growth, but needs improvement in X</td><td><span class="badge badge-pending">Submitted</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tms-drawer-footer">
+    <button class="btn-secondary" onclick="sendBackRatings()">Send Back</button>
+    <button class="btn-primary" onclick="approveAllRatings()">Approve All</button>
   </div>
 </div>
 
