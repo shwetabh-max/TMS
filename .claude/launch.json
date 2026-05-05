@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tms-server",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd '/Users/shwetabhwalter/Downloads/files (2)' && python3 -m http.server"],
+      "port": 0,
+      "autoPort": true
+    }
+  ]
+}
