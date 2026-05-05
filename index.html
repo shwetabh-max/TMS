@@ -63,7 +63,7 @@
   * { box-sizing: border-box; }
   body { font-family: 'DM Sans', sans-serif; background: #f8f9fc; min-height: 100vh; margin: 0; }
   h1,h2,h3,h4,h5,h6,.font-headline { font-family: 'Manrope', sans-serif; }
-  .material-symbols-outlined { font-size: 20px; font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: middle; }
+  .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-size: 20px; font-weight: 400; font-style: normal; display: inline-block; line-height: 1; text-transform: none; letter-spacing: normal; word-wrap: normal; white-space: nowrap; direction: ltr; font-feature-settings: 'liga'; font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: middle; }
   .nav-item .material-symbols-outlined { font-size: 20px; margin-right: 4px; }
   .btn-primary .material-symbols-outlined, .btn-secondary .material-symbols-outlined, .btn-ghost .material-symbols-outlined { font-size: 16px; }
   .card .material-symbols-outlined, .modal .material-symbols-outlined { font-size: 16px; }
@@ -465,7 +465,7 @@ function doLogout() {
     <span class="material-symbols-outlined">trending_up</span> Performance View
   </div>
   <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,MANAGER" onclick="navigate('projections')">
-    <span class="material-symbols-outlined">show_chart</span> Projections
+    <span class="material-symbols-outlined" style="font-size:20px;display:inline-block;width:1em;height:1em;overflow:visible;">forecast</span> Projections
   </div>
   <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('projection-config')">
     <span class="material-symbols-outlined">settings</span> Projection Config
