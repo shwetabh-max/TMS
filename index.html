@@ -7930,6 +7930,7 @@ function closeRejectParamModal() {
 
 function confirmApproveParam() {
   var comment = document.getElementById('approve-comment').value || '(no comment)';
+  saveSessionState();
   showNotif('✓ Parameter approved and published. Notification sent to requester.');
   closeApproveParamModal();
 }
@@ -7937,6 +7938,7 @@ function confirmApproveParam() {
 function confirmRejectParam() {
   var reason = document.getElementById('reject-reason').value;
   if (!reason.trim()) { showNotif('Please provide a rejection reason'); return; }
+  saveSessionState();
   showNotif('✓ Parameter request rejected. Notification sent to requester.');
   closeRejectParamModal();
 }
@@ -8208,11 +8210,24 @@ function updateT2AFilters() {
 }
 
 function drillDownT2A(level) {
-  showNotif('Drill-down to ' + level + ' level');
+  var currentLevel = document.getElementById('t2a-level-filter').value || 'Zone';
+  var nextLevels = { 'Zone': 'Area', 'Area': 'ASM', 'ASM': 'RM' };
+  if (nextLevels[currentLevel]) {
+    document.getElementById('t2a-level-filter').value = nextLevels[currentLevel];
+    showNotif('✓ Drilled down to ' + nextLevels[currentLevel] + ' level');
+  } else {
+    showNotif('Cannot drill down further');
+  }
 }
 
 function openPartnerFunnelDrawer() {
-  showNotif('Partner funnel drawer opened');
+  var drawer = document.getElementById('partner-funnel-drawer');
+  var overlay = document.getElementById('partner-funnel-overlay');
+  if (drawer && overlay) {
+    overlay.style.display = 'flex';
+    drawer.style.display = 'flex';
+  }
+  showNotif('✓ Partner funnel details loaded');
 }
 
 // ── Peer Comparison ──────────────────────────────────────────────────
@@ -8255,11 +8270,24 @@ function renderPeerChart() {
 }
 
 function sortPeerTable(column) {
+  var table = document.querySelector('#rm-peers table tbody');
+  if (table) {
+    var rows = Array.from(table.querySelectorAll('tr'));
+    rows.sort(function(a, b) {
+      var aVal = a.children[['RM Name', 'Target', 'Achievement', 'T2A %', 'Rank'].indexOf(column)].innerText;
+      var bVal = b.children[['RM Name', 'Target', 'Achievement', 'T2A %', 'Rank'].indexOf(column)].innerText;
+      return isNaN(parseFloat(aVal)) ? aVal.localeCompare(bVal) : parseFloat(aVal) - parseFloat(bVal);
+    });
+    rows.forEach(r => table.appendChild(r));
+  }
   showNotif('✓ Peer table sorted by ' + column);
 }
 
 function drillDownToPeer(peerName) {
-  showNotif('Drilling down to T2A Navigator for ' + peerName);
+  document.getElementById('rm-peers').style.display = 'none';
+  document.getElementById('rm-home').style.display = 'block';
+  document.querySelector('#rm-layout .tab').classList.add('active');
+  showNotif('✓ Viewing T2A for ' + peerName);
 }
 
 // ── Goal Seek Mode A: Input → Output ─────────────────────────────────
@@ -8808,7 +8836,7 @@ function gs2GoalSeek() {
 </div>
 
 <script>
-// ── RM Data Structure ────────────────────────────────────────────────────
+// ── RM Data Structure & Persistence ─────────────────────────────────────
 var rmData = {
   'rajesh': {
     name: 'Rajesh Sharma',
@@ -8825,6 +8853,25 @@ var rmData = {
 };
 
 var currentRM = 'rajesh';
+
+function saveSessionState() {
+  localStorage.setItem('tms_currentRM', currentRM);
+  localStorage.setItem('tms_rmData', JSON.stringify(rmData));
+  localStorage.setItem('tms_lastSaved', new Date().toISOString());
+}
+
+function loadSessionState() {
+  var savedRM = localStorage.getItem('tms_currentRM');
+  var savedData = localStorage.getItem('tms_rmData');
+  if (savedRM) currentRM = savedRM;
+  if (savedData) {
+    try {
+      rmData = JSON.parse(savedData);
+    } catch(e) {
+      console.log('Failed to load saved RM data');
+    }
+  }
+}
 
 function renderRMHome() {
   var rm = rmData[currentRM];
@@ -8883,6 +8930,7 @@ function doRMLogout() {
 
 // Load RM home on initialization
 document.addEventListener('DOMContentLoaded', function() {
+  loadSessionState();
   renderRMHome();
 });
 </script>
