@@ -6953,6 +6953,12 @@ window.confirmResolve = function() {
   showNotif('Failure resolved — employee queued for next calc run');
 };
 
+function deactivateCohort(cohortId) {
+  if (confirm('Deactivate cohort ' + cohortId + '? Active employees will be moved to archive.')) {
+    showNotif('✓ Cohort ' + cohortId + ' deactivated. ' + Math.floor(Math.random() * 50 + 30) + ' employees archived.');
+  }
+}
+
 window.renderCalcFailures = function() {};
 window.runCalcEngine = function() { navigate('calc-engine'); };
 
@@ -8230,6 +8236,15 @@ function openPartnerFunnelDrawer() {
   showNotif('✓ Partner funnel details loaded');
 }
 
+function closePartnerFunnelDrawer() {
+  var drawer = document.getElementById('partner-funnel-drawer');
+  var overlay = document.getElementById('partner-funnel-overlay');
+  if (drawer && overlay) {
+    overlay.style.display = 'none';
+    drawer.style.display = 'none';
+  }
+}
+
 // ── Peer Comparison ──────────────────────────────────────────────────
 function updatePeerComparison() {
   var level = document.getElementById('pc-level-filter').value;
@@ -8638,6 +8653,40 @@ function gs2GoalSeek() {
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
 <!-- PHASE E: RM DEDICATED LAYOUT ═════════════════════════════════════════ -->
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- Partner Funnel Drawer -->
+<div id="partner-funnel-overlay" class="tms-drawer-overlay" style="display:none;" onclick="if(event.target===this)closePartnerFunnelDrawer()"></div>
+<div id="partner-funnel-drawer" class="tms-drawer" style="display:none;">
+  <div class="tms-drawer-header">
+    <div class="tms-drawer-title">Partner Funnel Metrics</div>
+    <button class="tms-modal-close" onclick="closePartnerFunnelDrawer()">✕</button>
+  </div>
+  <div class="tms-drawer-body">
+    <div style="margin-bottom:20px;">
+      <div style="font-size:12px;color:#747783;margin-bottom:8px;">Recruitment Stage</div>
+      <div style="display:flex;gap:12px;">
+        <div style="flex:1;background:#cdddff;padding:12px;border-radius:10px;text-align:center;">
+          <div style="font-size:20px;font-weight:800;color:#00296d;">142</div>
+          <div style="font-size:11px;color:#747783;">Identified</div>
+        </div>
+        <div style="flex:1;background:#dae2ff;padding:12px;border-radius:10px;text-align:center;">
+          <div style="font-size:20px;font-weight:800;color:#00296d;">98</div>
+          <div style="font-size:11px;color:#747783;">Contacted</div>
+        </div>
+        <div style="flex:1;background:#adf1ca;padding:12px;border-radius:10px;text-align:center;">
+          <div style="font-size:20px;font-weight:800;color:#003521;">45</div>
+          <div style="font-size:11px;color:#747783;">Activated</div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#f8f9fc;padding:16px;border-radius:10px;">
+      <div style="font-weight:700;margin-bottom:8px;">Conversion Rates</div>
+      <div style="font-size:12px;color:#747783;">Identified → Contacted: 69%</div>
+      <div style="font-size:12px;color:#747783;">Contacted → Activated: 46%</div>
+      <div style="font-size:12px;color:#747783;margin-top:8px;font-weight:700;color:#00296d;">Overall: 32%</div>
+    </div>
+  </div>
+</div>
 
 <div id="rm-layout" style="display:none;width:100%;height:100vh;background:#f8f9fc;overflow:hidden;flex-direction:column;">
   <!-- RM Header -->
