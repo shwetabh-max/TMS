@@ -8994,6 +8994,10 @@ function switchRmTab(e, tabId) {
   document.querySelectorAll('#rm-layout .tab').forEach(t => {
     if (!t.classList.contains('active')) t.style.borderBottom = 'none';
   });
+  // Render dynamic content for specific screens
+  if (tabId === 'rm-performance') renderRMPerformance();
+  else if (tabId === 'rm-projections') renderRMProjections();
+  else if (tabId === 'rm-peers') renderRMPeers();
 }
 
 function switchGoalSeekMode(btn, modeId) {
@@ -9001,6 +9005,57 @@ function switchGoalSeekMode(btn, modeId) {
   document.querySelectorAll('#rm-goal-seek > div[id^="gs-"]').forEach(d => d.style.display = 'none');
   btn.classList.add('active');
   document.getElementById(modeId).style.display = 'block';
+}
+
+function renderRMPerformance() {
+  var rm = rmData[currentRM];
+  if (!rm) return;
+  var html = '<table><thead><tr><th>KPI</th><th>Actual</th><th>Achievement %</th><th>Band</th><th>Weight</th><th>Weighted Score</th></tr></thead><tbody>';
+  var weights = {'APE_TOTAL': 40, 'PARTNERS_RECRUITED': 25, 'PARTNERS_ACTIVATED': 25, 'COMPLIANCE_RATING': 10};
+  var totalScore = 0;
+  for (var kpi in rm.kpis) {
+    var k = rm.kpis[kpi];
+    var weighted = (k.value / 100) * (weights[kpi] / 100);
+    totalScore += weighted;
+    html += '<tr><td><code>' + kpi + '</code></td><td>' + k.actual + '</td><td>' + k.value.toFixed(1) + '%</td><td><span class="badge badge-active">' + k.band + '</span></td><td>' + weights[kpi] + '%</td><td style="font-weight:700;color:#003521;">' + weighted.toFixed(2) + '</td></tr>';
+  }
+  html += '</tbody></table>';
+  var perfTable = document.querySelector('#rm-performance .card');
+  if (perfTable) perfTable.innerHTML = html;
+  var scoreDiv = document.querySelector('#rm-performance [style*="gradient"]');
+  if (scoreDiv) scoreDiv.innerHTML = '<div style="font-size:12px;opacity:0.8;margin-bottom:4px;">Final Score — ' + rm.period + '</div><div style="font-size:40px;font-weight:800;font-family:Manrope;">' + (totalScore * 100).toFixed(1) + '</div><div style="font-size:12px;opacity:0.9;margin-top:4px;">Rank #2 in cohort 17042026001</div>';
+}
+
+function renderRMProjections() {
+  var rm = rmData[currentRM];
+  if (!rm) return;
+  var projHTML = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">';
+  for (var kpi in rm.kpis) {
+    var projected = rm.kpis[kpi].value + Math.random() * 5;
+    projHTML += '<div style="background:#f8f9fc;padding:12px;border-radius:10px;"><div style="font-size:11px;color:#747783;margin-bottom:4px;">' + kpi + '</div><div style="font-size:18px;font-weight:700;color:#00296d;">' + Math.min(projected, 100).toFixed(1) + '%</div></div>';
+  }
+  projHTML += '</div>';
+  var projContainer = document.querySelector('#rm-projections .card');
+  if (projContainer) {
+    projContainer.innerHTML = projContainer.innerHTML.replace(/<div style="display:grid;grid-template-columns:repeat\(4,1fr\).*?<\/div>/s, projHTML);
+  }
+}
+
+function renderRMPeers() {
+  var peers = [
+    {name: currentRM === 'rajesh' ? 'Rajesh Sharma (You)' : 'You', target: '₹1,20,000', actual: '₹1,04,660', score: 87.2, rank: '#2'},
+    {name: 'Sneha Patel', target: '₹1,20,000', actual: '₹1,09,200', score: 91.0, rank: '#1'},
+    {name: 'Priya Menon', target: '₹1,10,000', actual: '₹88,920', score: 80.8, rank: '#3'},
+    {name: 'Ankur Sharma', target: '₹1,20,000', actual: '₹98,400', score: 82.0, rank: '#4'}
+  ];
+  var tbody = document.querySelector('#rm-peers table tbody');
+  if (tbody) {
+    tbody.innerHTML = '';
+    peers.forEach(function(p, i) {
+      var row = '<tr' + (i === 0 ? ' style="background:#f0f4ff;"' : '') + '><td>' + (i === 0 ? '<strong>' + p.name + '</strong>' : p.name) + '</td><td>' + p.target + '</td><td>' + p.actual + '</td><td>' + (i === 0 ? '<strong>' + p.score + '%</strong>' : p.score + '%') + '</td><td>' + p.rank + '</td></tr>';
+      tbody.innerHTML += row;
+    });
+  }
 }
 
 function doRMLogout() {
@@ -9024,6 +9079,32 @@ function openModal(modalId) {
   var overlay = document.getElementById(modalId.replace('-modal', '-overlay'));
   if (modal) modal.style.display = 'flex';
   if (overlay) overlay.style.display = 'flex';
+}
+
+// Form validation utilities
+function validateForm(formId) {
+  var form = document.getElementById(formId);
+  if (!form) return true;
+  var inputs = form.querySelectorAll('[data-required], .input[required], input[required], select[required], textarea[required]');
+  var valid = true;
+  inputs.forEach(function(input) {
+    var val = input.value.trim();
+    if (!val) {
+      input.style.borderColor = '#93000a';
+      valid = false;
+    } else {
+      input.style.borderColor = '#c4c6d4';
+    }
+  });
+  return valid;
+}
+
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validatePhone(phone) {
+  return /^[\d\s\-\+\(\)]{10,}$/.test(phone);
 }
 
 // Load RM home on initialization
