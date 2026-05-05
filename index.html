@@ -170,6 +170,36 @@
     #admin-layout { display: none; }
     .rm-view { display: flex; }
   }
+
+  /* ═══════════════════════════════════════════════════════════════ */
+  /* STANDARDIZED MODAL PATTERNS (Phase A) */
+  /* ═══════════════════════════════════════════════════════════════ */
+
+  /* Center Modal (.tms-modal) */
+  .tms-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; animation: fade-in 0.2s ease; }
+  .tms-modal { background: white; border-radius: 14px; max-width: 520px; width: 90%; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); position: relative; }
+  .tms-modal-header { font-size: 18px; font-weight: 800; color: #191c1e; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+  .tms-modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #747783; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; transition: all 0.15s; }
+  .tms-modal-close:hover { background: #f2f4f6; color: #191c1e; }
+  .tms-modal-body { margin-bottom: 20px; }
+  .tms-modal-footer { display: flex; gap: 12px; justify-content: flex-end; }
+
+  /* Right Drawer (.tms-drawer) */
+  .tms-drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; animation: fade-in 0.2s ease; }
+  .tms-drawer { position: fixed; right: 0; top: 0; bottom: 0; width: 560px; background: white; box-shadow: -4px 0 30px rgba(0,0,0,0.2); display: flex; flex-direction: column; animation: slide-in-drawer 0.3s ease; z-index: 1001; }
+  .tms-drawer-header { padding: 20px 28px; border-bottom: 1px solid #e7e8eb; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .tms-drawer-title { font-size: 18px; font-weight: 800; color: #191c1e; }
+  .tms-drawer-body { flex: 1; overflow-y: auto; padding: 20px 28px; }
+  .tms-drawer-footer { padding: 20px 28px; border-top: 1px solid #e7e8eb; display: flex; gap: 12px; justify-content: flex-end; flex-shrink: 0; }
+  .tms-drawer-tabs { display: flex; gap: 0; border-bottom: 2px solid #e7e8eb; padding: 0 28px; margin-bottom: 20px; }
+  .tms-drawer-tab { padding: 12px 16px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: none; color: #747783; border-bottom: 2px solid transparent; transition: all 0.15s; margin-bottom: -2px; }
+  .tms-drawer-tab.active { color: #00296d; border-bottom-color: #00296d; }
+  .tms-drawer-tab:hover { color: #191c1e; }
+  .tms-drawer-tab-content { display: none; }
+  .tms-drawer-tab-content.active { display: block; }
+
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slide-in-drawer { from { transform: translateX(100%); } to { transform: translateX(0); } }
 </style>
 </head>
 <body>
@@ -274,6 +304,32 @@ function doLogin() {
   var ue = document.getElementById('user-email-sidebar');
   if (ue) ue.textContent = info.email;
 
+  // Filter navigation by role (Phase A)
+  var navItems = document.querySelectorAll('.nav-item[data-roles]');
+  navItems.forEach(function(item) {
+    var allowedRoles = item.getAttribute('data-roles').split(',');
+    if (allowedRoles.includes(window.currentUserRole)) {
+      item.style.display = '';
+    } else {
+      item.style.display = 'none';
+    }
+  });
+
+  // Hide section headers if all children are hidden
+  var sections = document.querySelectorAll('.nav-section');
+  sections.forEach(function(section) {
+    var nextSib = section.nextElementSibling;
+    var allHidden = true;
+    while (nextSib && !nextSib.classList.contains('nav-section')) {
+      if (nextSib.classList.contains('nav-item') && nextSib.style.display !== 'none') {
+        allHidden = false;
+        break;
+      }
+      nextSib = nextSib.nextElementSibling;
+    }
+    section.style.display = allHidden ? 'none' : '';
+  });
+
   document.getElementById('login-view').style.display  = 'none';
   document.getElementById('admin-layout').style.display = 'flex';
 
@@ -308,113 +364,107 @@ function doLogout() {
       <!-- Nav for Admin -->
       
 <div id="admin-nav" style="display:flex;flex-direction:column;gap:2px;">
-  
+
   <!-- OVERVIEW Stack -->
   <div class="nav-section" style="padding:12px 0 4px;font-size:10px;font-weight:700;color:#747783;text-transform:uppercase;letter-spacing:0.05em;margin-top:0;">
     OVERVIEW
   </div>
-  <div class="nav-item" onclick="navigate('dashboard')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN,MANAGER" onclick="navigate('dashboard')">
     <span class="material-symbols-outlined">dashboard</span> Dashboard
   </div>
-  
+
   <!-- GOVERNANCE Stack (Admin) -->
   <div class="nav-section" style="padding:16px 0 4px;font-size:10px;font-weight:700;color:#747783;text-transform:uppercase;letter-spacing:0.05em;border-top:1px solid #f2f4f6;margin-top:8px;">
     GOVERNANCE
   </div>
-  <div class="nav-item" onclick="navigate('cohorts')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('cohorts')">
     <span class="material-symbols-outlined">account_tree</span> Cohorts
   </div>
-  <div class="nav-item" onclick="navigate('target-plans')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('target-plans')">
     <span class="material-symbols-outlined">target</span> Target Plans
   </div>
-  <div class="nav-item" onclick="navigate('target-floating')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('target-floating')">
     <span class="material-symbols-outlined">group</span> Target Floating
   </div>
-  <div class="nav-item" onclick="navigate('employees')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('employees')">
     <span class="material-symbols-outlined">person_search</span> Employees
   </div>
-  <div class="nav-item" onclick="navigate('parameters')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('parameters')">
     <span class="material-symbols-outlined">tune</span> Parameters
   </div>
-  <div class="nav-item" onclick="navigate('kpi-catalog')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('kpi-catalog')">
     <span class="material-symbols-outlined">assessment</span> KPI Catalog
   </div>
-  <div class="nav-item" onclick="navigate('scoring-bands')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('scoring-bands')">
     <span class="material-symbols-outlined">bar_chart</span> Scoring Bands
   </div>
-  <div class="nav-item" onclick="navigate('rule-editor')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('rule-editor')">
     <span class="material-symbols-outlined">rule</span> Rule Editor
   </div>
-  <div class="nav-item" onclick="navigate('derivation-rules')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('derivation-rules')">
     <span class="material-symbols-outlined">auto_fix_high</span> Derivation Rules
   </div>
-  <div class="nav-item" onclick="navigate('insurer-master')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('insurer-master')">
     <span class="material-symbols-outlined">business</span> Insurer Master
   </div>
-  <div class="nav-item" onclick="navigate('vehicle-classes')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('vehicle-classes')">
     <span class="material-symbols-outlined">directions_car</span> Vehicle Classes
   </div>
-  <div class="nav-item" onclick="navigate('special-deal-rules')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN" onclick="navigate('special-deal-rules')">
     <span class="material-symbols-outlined">local_offer</span> Special Deal Rules
   </div>
-  <div class="nav-item" onclick="navigate('set-weights')">
-    <span class="material-symbols-outlined">fit_screen</span> Set Weights
-  </div>
-  
+
   <!-- EXECUTION Stack (Engine) -->
   <div class="nav-section" style="padding:16px 0 4px;font-size:10px;font-weight:700;color:#747783;text-transform:uppercase;letter-spacing:0.05em;border-top:1px solid #f2f4f6;margin-top:8px;">
     EXECUTION
   </div>
-  <div class="nav-item" onclick="navigate('calc-engine')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('calc-engine')">
     <span class="material-symbols-outlined">play_arrow</span> Calc Engine
   </div>
-  <div class="nav-item" onclick="navigate('calc-failures')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('calc-failures')">
     <span class="material-symbols-outlined">error</span> Calc Failures <span style="background:#ffdad6;color:#93000a;padding:1px 6px;border-radius:20px;font-size:9px;font-weight:700;margin-left:4px;">7</span>
   </div>
-  <div class="nav-item" onclick="navigate('performance')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN,MANAGER" onclick="navigate('performance')">
     <span class="material-symbols-outlined">trending_up</span> Performance View
   </div>
-  <div class="nav-item" onclick="navigate('projections')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,MANAGER" onclick="navigate('projections')">
     <span class="material-symbols-outlined">forecast</span> Projections
   </div>
-  <div class="nav-item" onclick="navigate('projection-config')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('projection-config')">
     <span class="material-symbols-outlined">settings</span> Projection Config
   </div>
-  <div class="nav-item" onclick="navigate('manager-ratings')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,MANAGER" onclick="navigate('manager-ratings')">
     <span class="material-symbols-outlined">star_rate</span> Manager Ratings
   </div>
-  
+
   <!-- VISIBILITY Stack -->
   <div class="nav-section" style="padding:16px 0 4px;font-size:10px;font-weight:700;color:#747783;text-transform:uppercase;letter-spacing:0.05em;border-top:1px solid #f2f4f6;margin-top:8px;">
     VISIBILITY
   </div>
-  <div class="nav-item" onclick="navigate('t2a-navigator')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN,HR_ADMIN,MANAGER" onclick="navigate('t2a-navigator')">
     <span class="material-symbols-outlined">dashboard_customize</span> T2A Navigator
   </div>
-  <div class="nav-item" onclick="navigate('peer-comparison')">
+  <div class="nav-item" data-roles="SUPER_ADMIN,BU_ADMIN" onclick="navigate('peer-comparison')">
     <span class="material-symbols-outlined">compare_arrows</span> Peer Comparison
   </div>
-  <div class="nav-item" onclick="navigate('goal-seek')">
+  <div class="nav-item" data-roles="SUPER_ADMIN" onclick="navigate('goal-seek')">
     <span class="material-symbols-outlined">lightbulb</span> Goal Seek
   </div>
-  <div class="nav-item" onclick="navigate('rm-view')">
-    <span class="material-symbols-outlined">smartphone</span> Employee View (RM)
-  </div>
-  
+
   <!-- SYSTEM Stack (SUPER_ADMIN only) -->
   <div class="nav-section" style="padding:16px 0 4px;font-size:10px;font-weight:700;color:#747783;text-transform:uppercase;letter-spacing:0.05em;border-top:1px solid #f2f4f6;margin-top:8px;">
     SYSTEM
   </div>
-  <div class="nav-item" onclick="navigate('user-management')">
+  <div class="nav-item" data-roles="SUPER_ADMIN" onclick="navigate('user-management')">
     <span class="material-symbols-outlined">admin_panel_settings</span> User Management
   </div>
-  <div class="nav-item" onclick="navigate('period-management')">
+  <div class="nav-item" data-roles="SUPER_ADMIN" onclick="navigate('period-management')">
     <span class="material-symbols-outlined">event</span> Period Management
   </div>
-  <div class="nav-item" onclick="navigate('audit-log')">
+  <div class="nav-item" data-roles="SUPER_ADMIN" onclick="navigate('audit-log')">
     <span class="material-symbols-outlined">history</span> Audit Log
   </div>
-  <div class="nav-item" onclick="navigate('security')">
+  <div class="nav-item" data-roles="SUPER_ADMIN" onclick="navigate('security')">
     <span class="material-symbols-outlined">security</span> Security Config
   </div>
 </div>
@@ -881,7 +931,7 @@ function doLogout() {
           <table>
             <thead><tr><th>Plan ID</th><th>Cohort ID</th><th>Function</th><th>Period</th><th>KPIs</th><th>Weight Check</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
-              <tr>
+              <tr data-status="ACTIVE">
                 <td data-plan-id="TP-2026Q2-001"><code style="font-size:12px;">TP-2026Q2-001</code></td>
                 <td><code style="font-size:12px;">17042026001</code></td>
                 <td>Motor</td><td>Apr–Jun 2026</td>
@@ -889,20 +939,20 @@ function doLogout() {
                 <td><span class="badge badge-active">100% ✓</span></td>
                 <td><span class="badge badge-active">Active</span></td>
                 <td>
-                  <button class="btn-ghost" style="font-size:12px;" onclick="navigate('rule-editor')">Rules</button>
+                  <button class="btn-ghost" style="font-size:12px;" onclick="openRulesDrawer('TP-2026Q2-001')">Rules</button>
                   <button class="btn-ghost" style="font-size:12px;" onclick="exportPlan('TP-2026Q2-001')">Export</button>
                 </td>
               </tr>
-              <tr>
+              <tr data-status="ACTIVE">
                 <td><code style="font-size:12px;">TP-2026Q2-002</code></td>
                 <td><code style="font-size:12px;">17042026002</code></td>
                 <td>Health</td><td>Apr–Jun 2026</td>
                 <td><span style="font-size:12px;">APE, Recruitment, Manager Rating</span></td>
                 <td><span class="badge badge-active">100% ✓</span></td>
                 <td><span class="badge badge-active">Active</span></td>
-                <td><button class="btn-ghost" style="font-size:12px;">Rules</button></td>
+                <td><button class="btn-ghost" style="font-size:12px;" onclick="openRulesDrawer('TP-2026Q2-002')">Rules</button></td>
               </tr>
-              <tr>
+              <tr data-status="DRAFT">
                 <td><code style="font-size:12px;">TP-2026Q2-003</code></td>
                 <td><code style="font-size:12px;">17042026003</code></td>
                 <td>Life</td><td>Apr–Jun 2026</td>
@@ -910,8 +960,8 @@ function doLogout() {
                 <td><span class="badge badge-draft">95% — Fix</span></td>
                 <td><span class="badge badge-draft">Draft</span></td>
                 <td>
-                  <button class="btn-ghost" style="font-size:12px;">Edit</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#2f59b7;">Activate</button>
+                  <button class="btn-ghost" style="font-size:12px;" onclick="editTargetPlan('TP-2026Q2-003')">Edit</button>
+                  <button class="btn-ghost" style="font-size:12px;color:#2f59b7;" onclick="activatePlan('TP-2026Q2-003')">Activate</button>
                 </td>
               </tr>
             </tbody>
@@ -919,6 +969,92 @@ function doLogout() {
         </div>
 
       </div><!-- /screen-target-plans -->
+
+      <!-- Target Plans Rules Drawer (Phase B) -->
+      <div id="rules-drawer-overlay" class="tms-drawer-overlay" style="display:none;" onclick="if(event.target===this)closeRulesDrawer()"></div>
+      <div id="rules-drawer" class="tms-drawer" style="display:none;">
+        <div class="tms-drawer-header">
+          <div class="tms-drawer-title">Target Configuration — <span id="rules-plan-id">TP-2026Q2-001</span></div>
+          <button class="tms-modal-close" onclick="closeRulesDrawer()">✕</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tms-drawer-tabs" id="rules-tabs">
+          <button class="tms-drawer-tab active" onclick="switchRulesTab(event, 'gate-criteria')">Gate Criteria</button>
+          <button class="tms-drawer-tab" onclick="switchRulesTab(event, 'caps-limits')">Caps & Limits</button>
+          <button class="tms-drawer-tab" onclick="switchRulesTab(event, 'boosters')">Boosters</button>
+          <button class="tms-drawer-tab" onclick="switchRulesTab(event, 'scoring-bands')">Scoring Bands</button>
+          <button class="tms-drawer-tab" onclick="switchRulesTab(event, 'weights')">Weights</button>
+        </div>
+
+        <div class="tms-drawer-body">
+          <!-- Gate Criteria Tab -->
+          <div id="gate-criteria" class="tms-drawer-tab-content active">
+            <div style="margin-bottom:12px;">
+              <button class="btn-primary" onclick="openRuleModal('gate','add')"><span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Gate</button>
+            </div>
+            <table style="width:100%;">
+              <thead><tr><th>KPI</th><th>Scope</th><th>Operator</th><th>Threshold</th><th>Active</th><th></th></tr></thead>
+              <tbody id="gate-rules-table">
+                <tr><td>APE</td><td>Company</td><td>>=</td><td>₹100 Cr</td><td><input type="checkbox" checked/></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal('gate','edit')">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Caps & Limits Tab -->
+          <div id="caps-limits" class="tms-drawer-tab-content">
+            <div style="margin-bottom:12px;">
+              <button class="btn-primary" onclick="openRuleModal('cap','add')"><span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Cap</button>
+            </div>
+            <table style="width:100%;">
+              <thead><tr><th>KPI</th><th>Component</th><th>Type</th><th>Value</th><th>Active</th><th></th></tr></thead>
+              <tbody id="cap-rules-table">
+                <tr><td>Recruitment</td><td>Base</td><td>%</td><td>10%</td><td><input type="checkbox" checked/></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal('cap','edit')">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Boosters Tab -->
+          <div id="boosters" class="tms-drawer-tab-content">
+            <div style="margin-bottom:12px;">
+              <button class="btn-primary" onclick="openRuleModal('booster','add')"><span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Booster</button>
+            </div>
+            <table style="width:100%;">
+              <thead><tr><th>KPI</th><th>Component</th><th>Multiplier</th><th>Gate Dependency</th><th></th></tr></thead>
+              <tbody id="booster-rules-table">
+                <tr><td>TPB</td><td>Premium</td><td>1.2x</td><td>APE >= ₹100 Cr</td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal('booster','edit')">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Scoring Bands Tab -->
+          <div id="scoring-bands" class="tms-drawer-tab-content">
+            <div style="margin-bottom:12px;">
+              <button class="btn-primary" onclick="openRuleModal('band','add')"><span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Band</button>
+            </div>
+            <table style="width:100%;">
+              <thead><tr><th>Min %</th><th>Max %</th><th>Score</th><th></th></tr></thead>
+              <tbody id="band-rules-table">
+                <tr><td>0%</td><td>50%</td><td>1</td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal('band','edit')">Edit</button></td></tr>
+                <tr><td>50%</td><td>80%</td><td>2</td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal('band','edit')">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Weights Tab -->
+          <div id="weights" class="tms-drawer-tab-content">
+            <div style="margin-bottom:20px;">
+              <label class="label">KPI Weights — Total must equal 100%</label>
+              <div id="sw-kpi-rows"><!-- populated by JS --></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tms-drawer-footer">
+          <button class="btn-secondary" onclick="closeRulesDrawer()">Cancel</button>
+          <button class="btn-primary" onclick="saveRules()">Save Changes</button>
+        </div>
+      </div>
 
       <!-- ─── EMPLOYEES ─────────────────────────────────── -->
       <div id="screen-employees" class="screen">
@@ -938,43 +1074,53 @@ function doLogout() {
         </div>
 
         <!-- Upload result panel -->
-        <div id="upload-panel" style="display:none;margin-bottom:20px;" class="card" style="padding:24px;">
-          <div style="padding:24px;">
-            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
-              <div style="width:48px;height:48px;background:#adf1ca;border-radius:12px;display:flex;align-items:center;justify-content:center;">
-                <span class="material-symbols-outlined" style="color:#003521;font-size:24px;">check_circle</span>
+        <!-- Upload Modal Overlay (Phase A) -->
+        <div id="upload-modal-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)document.getElementById('upload-modal-overlay').style.display='none'">
+          <div class="tms-modal">
+            <div class="tms-modal-header">
+              Upload Results
+              <button class="tms-modal-close" onclick="document.getElementById('upload-modal-overlay').style.display='none'">✕</button>
+            </div>
+            <div class="tms-modal-body">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+                <div style="width:48px;height:48px;background:#adf1ca;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                  <span class="material-symbols-outlined" style="color:#003521;font-size:24px;">check_circle</span>
+                </div>
+                <div>
+                  <div style="font-family:Manrope;font-size:16px;font-weight:700;color:#191c1e;">Upload Complete (Best-Effort)</div>
+                  <div style="font-size:13px;color:#747783;">employee_master_apr2026.xlsx processed</div>
+                </div>
               </div>
-              <div>
-                <div style="font-family:Manrope;font-size:16px;font-weight:700;color:#191c1e;">Upload Complete (Best-Effort)</div>
-                <div style="font-size:13px;color:#747783;">employee_master_apr2026.xlsx processed</div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
+                <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
+                  <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#00296d;">48</div>
+                  <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Total Rows</div>
+                </div>
+                <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
+                  <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#003521;">46</div>
+                  <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Saved</div>
+                </div>
+                <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
+                  <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#93000a;">2</div>
+                  <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Errors</div>
+                </div>
+                <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
+                  <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#e65100;">4</div>
+                  <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Derived Fields</div>
+                </div>
+              </div>
+              <div style="background:#ffdad6;border-radius:10px;padding:12px;font-size:12px;">
+                <div style="font-weight:700;color:#93000a;margin-bottom:6px;">Error Report (2 rows skipped):</div>
+                <div style="color:#93000a;">Row 12: annual_salary = 1200000 — exceeds max ₹1,000,000 (D6)</div>
+                <div style="color:#93000a;">Row 31: prime_growth derivation failed — no matching rule for Zone=East, Segment=Micro, CityTier=T3 (D7)</div>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
-              <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
-                <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#00296d;">48</div>
-                <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Total Rows</div>
-              </div>
-              <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
-                <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#003521;">46</div>
-                <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Saved</div>
-              </div>
-              <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
-                <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#93000a;">2</div>
-                <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Errors</div>
-              </div>
-              <div style="text-align:center;padding:16px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
-                <div style="font-size:24px;font-weight:800;font-family:Manrope;color:#e65100;">4</div>
-                <div style="font-size:11px;color:#747783;font-weight:600;text-transform:uppercase;">Derived Fields</div>
-              </div>
+            <div class="tms-modal-footer">
+              <button class="btn-primary" onclick="document.getElementById('upload-modal-overlay').style.display='none'">Dismiss</button>
             </div>
-            <div style="background:#ffdad6;border-radius:10px;padding:12px;font-size:12px;">
-              <div style="font-weight:700;color:#93000a;margin-bottom:6px;">Error Report (2 rows skipped):</div>
-              <div style="color:#93000a;">Row 12: annual_salary = 1200000 — exceeds max ₹1,000,000 (D6)</div>
-              <div style="color:#93000a;">Row 31: prime_growth derivation failed — no matching rule for Zone=East, Segment=Micro, CityTier=T3 (D7)</div>
-            </div>
-            <button class="btn-ghost" style="margin-top:12px;font-size:12px;" onclick="document.getElementById('upload-panel').style.display='none'">Dismiss</button>
           </div>
         </div>
+        <div id="upload-panel" style="display:none;"></div>
 
         <!-- Filter row -->
         <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
@@ -1179,77 +1325,77 @@ function doLogout() {
       <!-- ─── SCORING BANDS ─────────────────────────────────── -->
       <div id="screen-scoring-bands" class="screen">
 
-        <!-- ── CREATE TEMPLATE PANEL (hidden by default) ── -->
-        <div id="create-band-panel" style="display:none;margin-bottom:28px;">
-          <div class="card" style="padding:28px;border:2px solid #2f59b7;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
-              <h4 style="font-family:Manrope;font-size:16px;font-weight:800;color:#00296d;margin:0;">
-                <span id="band-form-title">Create New Scoring Band Template</span>
-              </h4>
-              <button class="btn-ghost" onclick="closeBandForm()" style="color:#93000a;">✕ Cancel</button>
+        <!-- ── CREATE BAND MODAL (Phase A) ── -->
+        <div id="create-band-modal-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeBandForm()">
+          <div class="tms-modal" style="max-width:620px;max-height:90vh;overflow-y:auto;">
+            <div class="tms-modal-header">
+              <span id="band-form-title">Create New Scoring Band Template</span>
+              <button class="tms-modal-close" onclick="closeBandForm()">✕</button>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
-              <div>
-                <label class="label">Template Name *</label>
-                <input class="input" id="bt-name" placeholder="e.g. BRD-C — Activity KPIs" type="text"/>
-              </div>
-              <div>
-                <label class="label">Description</label>
-                <input class="input" id="bt-desc" placeholder="Describe when this band is used" type="text"/>
-              </div>
-            </div>
-
-            <!-- Band rows editor -->
-            <div style="margin-bottom:16px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Band Rows (half-open intervals: [min, max))</div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <span id="bt-validation-msg" style="font-size:12px;font-weight:600;color:#003521;"></span>
-                  <button class="btn-ghost" style="font-size:12px;border:1px dashed #c4c6d4;border-radius:8px;" onclick="btAddRow()">
-                    <span class="material-symbols-outlined" style="font-size:15px;">add</span> Add Band
-                  </button>
+            <div class="tms-modal-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                <div>
+                  <label class="label">Template Name *</label>
+                  <input class="input" id="bt-name" placeholder="e.g. BRD-C — Activity KPIs" type="text"/>
+                </div>
+                <div>
+                  <label class="label">Description</label>
+                  <input class="input" id="bt-desc" placeholder="Describe when this band is used" type="text"/>
                 </div>
               </div>
 
-              <!-- Column headers -->
-              <div style="display:grid;grid-template-columns:3fr 3fr 3fr 40px;gap:8px;padding:6px 12px;background:#f2f4f6;border-radius:8px;margin-bottom:6px;">
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Min % (inclusive)</div>
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Max % (exclusive · 9999 = ∞)</div>
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Score</div>
-                <div></div>
+              <!-- Band rows editor -->
+              <div style="margin-bottom:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Band Rows (half-open intervals: [min, max))</div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span id="bt-validation-msg" style="font-size:12px;font-weight:600;color:#003521;"></span>
+                    <button class="btn-ghost" style="font-size:12px;border:1px dashed #c4c6d4;border-radius:8px;" onclick="btAddRow()">
+                      <span class="material-symbols-outlined" style="font-size:15px;">add</span> Add Band
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Column headers -->
+                <div style="display:grid;grid-template-columns:3fr 3fr 3fr 40px;gap:8px;padding:6px 12px;background:#f2f4f6;border-radius:8px;margin-bottom:6px;">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Min % (inclusive)</div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Max % (exclusive · 9999 = ∞)</div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Score</div>
+                  <div></div>
+                </div>
+
+                <div id="bt-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
               </div>
 
-              <div id="bt-rows" style="display:flex;flex-direction:column;gap:6px;"></div>
-            </div>
+              <!-- Live visual preview -->
+              <div style="margin-bottom:20px;">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;margin-bottom:8px;">Band Preview</div>
+                <div id="bt-preview" style="display:flex;gap:3px;min-height:56px;align-items:stretch;"></div>
+              </div>
 
-            <!-- Live visual preview -->
-            <div style="margin-bottom:20px;">
-              <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;margin-bottom:8px;">Band Preview</div>
-              <div id="bt-preview" style="display:flex;gap:3px;min-height:56px;align-items:stretch;"></div>
-            </div>
+              <!-- Spec note -->
+              <div style="background:#dae2ff;border-radius:10px;padding:12px 14px;font-size:12px;color:#00296d;margin-bottom:20px;">
+                <strong>D1 Resolution order:</strong> Custom KPI bands → this template → default template (is_default=true) → error if none.
+                Intervals are half-open <code>[min, max)</code>. Last band uses max=9999.99 (open-ended).
+              </div>
 
-            <!-- Spec note -->
-            <div style="background:#dae2ff;border-radius:10px;padding:12px 14px;font-size:12px;color:#00296d;margin-bottom:20px;">
-              <strong>D1 Resolution order:</strong> Custom KPI bands → this template → default template (is_default=true) → error if none.
-              Intervals are half-open <code>[min, max)</code>. Last band uses max=9999.99 (open-ended).
-            </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;">
               <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
                 <input type="checkbox" id="bt-is-default" style="accent-color:#00296d;width:16px;height:16px;"/>
                 Set as default template
               </label>
-              <div style="display:flex;gap:10px;">
-                <button class="btn-secondary" onclick="closeBandForm()">Cancel</button>
-                <button class="btn-primary" onclick="saveBandForm()">
-                  <span class="material-symbols-outlined" style="font-size:16px;">save</span>
-                  <span id="bt-save-label">Save Template</span>
-                </button>
-              </div>
+            </div>
+
+            <div class="tms-modal-footer">
+              <button class="btn-secondary" onclick="closeBandForm()">Cancel</button>
+              <button class="btn-primary" onclick="saveBandForm()">
+                <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+                <span id="bt-save-label">Save Template</span>
+              </button>
             </div>
           </div>
         </div>
+        <div id="create-band-panel" style="display:none;"></div>
 
         <!-- ── LIBRARY HEADER ── -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
@@ -1425,8 +1571,7 @@ function doLogout() {
           btAddRow(0, 50, 4);
           btAddRow(50, 100, 7);
           btAddRow(100, 9999, 10);
-          document.getElementById('create-band-panel').style.display = 'block';
-          document.getElementById('create-band-panel').scrollIntoView({behavior:'smooth', block:'start'});
+          document.getElementById('create-band-modal-overlay').style.display = 'flex';
           btRenderPreview();
         }
 
@@ -1442,13 +1587,12 @@ function doLogout() {
           document.getElementById('band-form-title').textContent = 'Edit Template — ' + tmpl.name;
           document.getElementById('bt-save-label').textContent = 'Update Template';
           tmpl.rows.forEach(function(r) { btAddRow(r.min, r.max, r.score); });
-          document.getElementById('create-band-panel').style.display = 'block';
-          document.getElementById('create-band-panel').scrollIntoView({behavior:'smooth', block:'start'});
+          document.getElementById('create-band-modal-overlay').style.display = 'flex';
           btRenderPreview();
         }
 
         function closeBandForm() {
-          document.getElementById('create-band-panel').style.display = 'none';
+          document.getElementById('create-band-modal-overlay').style.display = 'none';
           editingTemplateId = null;
         }
 
@@ -1629,8 +1773,7 @@ function doLogout() {
           document.getElementById('band-form-title').textContent = 'Clone Template — ' + src.name;
           document.getElementById('bt-save-label').textContent = 'Save Clone';
           src.rows.forEach(function(r){ btAddRow(r.min, r.max, r.score); });
-          document.getElementById('create-band-panel').style.display = 'block';
-          document.getElementById('create-band-panel').scrollIntoView({behavior:'smooth', block:'start'});
+          document.getElementById('create-band-modal-overlay').style.display = 'flex';
           btRenderPreview();
           showNotif('Cloning ' + src.name + ' — edit as needed and save');
         }
@@ -7046,10 +7189,55 @@ function filterPlans(el, status) {
   var rows = document.querySelectorAll('#screen-target-plans tbody tr');
   rows.forEach(function(row) {
     if (status === 'ALL') { row.style.display = ''; return; }
-    var badge = row.querySelector('.badge');
-    var rowStatus = badge ? badge.textContent.trim().toUpperCase() : '';
-    row.style.display = rowStatus.includes(status) ? '' : 'none';
+    var rowStatus = row.getAttribute('data-status') || '';
+    row.style.display = rowStatus === status ? '' : 'none';
   });
+}
+
+// ── Target Plans Rules Drawer (Phase B) ──────────────────────────────
+function openRulesDrawer(planId) {
+  document.getElementById('rules-plan-id').textContent = planId;
+  document.getElementById('rules-drawer-overlay').style.display = 'block';
+  document.getElementById('rules-drawer').style.display = 'flex';
+}
+
+function closeRulesDrawer() {
+  document.getElementById('rules-drawer-overlay').style.display = 'none';
+  document.getElementById('rules-drawer').style.display = 'none';
+}
+
+function switchRulesTab(e, tabName) {
+  document.querySelectorAll('#rules-tabs .tms-drawer-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tms-drawer-tab-content').forEach(c => c.classList.remove('active'));
+  e.target.classList.add('active');
+  var content = document.getElementById(tabName);
+  if (content) content.classList.add('active');
+}
+
+function openRuleModal(ruleType, mode) {
+  showNotif((mode === 'add' ? 'Add' : 'Edit') + ' ' + ruleType + ' rule');
+}
+
+function saveRules() {
+  showNotif('Rules saved successfully');
+  closeRulesDrawer();
+}
+
+function editTargetPlan(planId) {
+  showNotif('Editing plan ' + planId);
+}
+
+function activatePlan(planId) {
+  if (confirm('Activate plan ' + planId + '? This cannot be undone.')) {
+    document.querySelector('tr[data-status="DRAFT"]').setAttribute('data-status', 'ACTIVE');
+    var statusCell = document.querySelector('tr[data-status="ACTIVE"] .badge-draft');
+    if (statusCell) {
+      statusCell.classList.remove('badge-draft');
+      statusCell.classList.add('badge-active');
+      statusCell.textContent = 'Active';
+    }
+    showNotif('Plan ' + planId + ' activated');
+  }
 }
 
 // ── Employee upload panel ────────────────────────────────────────────
@@ -7297,6 +7485,263 @@ window.rmNav = function(screen) {
   });
 };
 
+// ═══════════════════════════════════════════════════════════════════════════
+// PHASE B: CRUD MODALS & WORKFLOWS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── Rule Modal (Gate, Cap, Booster, Band) ─────────────────────────────────
+function showRuleModal(ruleType, mode, data) {
+  var modal = document.getElementById('rule-crud-modal');
+  var overlay = document.getElementById('rule-crud-overlay');
+  var title = modal.querySelector('.tms-modal-header > span');
+  var body = modal.querySelector('.tms-modal-body');
+
+  title.textContent = (mode === 'add' ? 'Add ' : 'Edit ') + ruleType + ' Rule';
+
+  var formHtml = '';
+  if (ruleType === 'Gate') {
+    formHtml = '<div class="label">KPI *</div><input class="input" placeholder="Select KPI"/>' +
+      '<div class="label">Scope *</div><input class="input" placeholder="e.g., Company"/>' +
+      '<div class="label">Operator *</div><select class="input"><option>>=</option><option><=</option><option>==</option></select>' +
+      '<div class="label">Threshold *</div><input class="input" placeholder="e.g., ₹100 Cr"/>';
+  } else if (ruleType === 'Cap') {
+    formHtml = '<div class="label">Component *</div><input class="input" placeholder="Base, Premium, etc."/>' +
+      '<div class="label">Cap Type *</div><select class="input"><option>%</option><option>Absolute</option></select>' +
+      '<div class="label">Cap Value *</div><input class="input" placeholder="10% or ₹50L"/>';
+  } else if (ruleType === 'Booster') {
+    formHtml = '<div class="label">Component *</div><input class="input" placeholder="Premium, Addon"/>' +
+      '<div class="label">Multiplier *</div><input class="input" placeholder="1.2x, 1.5x"/>' +
+      '<div class="label">Gate Dependency</div><input class="input" placeholder="Optional gate condition"/>';
+  } else if (ruleType === 'Band') {
+    formHtml = '<div class="label">Min % *</div><input class="input" placeholder="0"/>' +
+      '<div class="label">Max % *</div><input class="input" placeholder="50"/>' +
+      '<div class="label">Score *</div><input class="input" placeholder="1, 2, 3, etc."/>';
+  }
+
+  body.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">' + formHtml + '</div>';
+  overlay.style.display = 'flex';
+  modal.style.display = 'flex';
+}
+
+function saveRule() {
+  showNotif('Rule saved successfully');
+  closeRuleModal();
+}
+
+function deleteRule() {
+  if (confirm('Delete this rule?')) {
+    showNotif('Rule deleted');
+    closeRuleModal();
+  }
+}
+
+function closeRuleModal() {
+  document.getElementById('rule-crud-overlay').style.display = 'none';
+  document.getElementById('rule-crud-modal').style.display = 'none';
+}
+
+// ── Derivation Rules CRUD ────────────────────────────────────────────────
+function showDerivRuleModal(mode, data) {
+  var modal = document.getElementById('deriv-rule-modal');
+  var overlay = document.getElementById('deriv-rule-overlay');
+  modal.style.display = 'flex';
+  overlay.style.display = 'flex';
+  showNotif((mode === 'add' ? 'Add' : 'Edit') + ' Derivation Rule');
+}
+
+function saveDerivRule() {
+  showNotif('Derivation rule saved');
+  closeDerivRuleModal();
+}
+
+function closeDerivRuleModal() {
+  document.getElementById('deriv-rule-overlay').style.display = 'none';
+  document.getElementById('deriv-rule-modal').style.display = 'none';
+}
+
+function reorderDerivRules(ruleId, direction) {
+  showNotif('Rule priority updated: ' + direction);
+}
+
+// ── Insurer Master CRUD ──────────────────────────────────────────────────
+function showInsurerModal(mode, data) {
+  var modal = document.getElementById('insurer-modal');
+  var overlay = document.getElementById('insurer-overlay');
+  modal.style.display = 'flex';
+  overlay.style.display = 'flex';
+  showNotif((mode === 'add' ? 'Add' : 'Edit') + ' Insurer');
+}
+
+function saveInsurer() {
+  showNotif('Insurer saved successfully');
+  closeInsurerModal();
+}
+
+function closeInsurerModal() {
+  document.getElementById('insurer-overlay').style.display = 'none';
+  document.getElementById('insurer-modal').style.display = 'none';
+}
+
+function openBulkImportDrawer() {
+  document.getElementById('bulk-import-overlay').style.display = 'block';
+  document.getElementById('bulk-import-drawer').style.display = 'flex';
+}
+
+function closeBulkImportDrawer() {
+  document.getElementById('bulk-import-overlay').style.display = 'none';
+  document.getElementById('bulk-import-drawer').style.display = 'none';
+}
+
+function confirmBulkImport() {
+  showNotif('Bulk import completed: 12 insurers added/updated');
+  closeBulkImportDrawer();
+}
+
+// ── Special Deal Rules CRUD ──────────────────────────────────────────────
+function showSpecialDealModal(mode, data) {
+  var modal = document.getElementById('special-deal-modal');
+  var overlay = document.getElementById('special-deal-overlay');
+  modal.style.display = 'flex';
+  overlay.style.display = 'flex';
+  showNotif((mode === 'add' ? 'Add' : 'Edit') + ' Special Deal Rule');
+}
+
+function saveSpecialDeal() {
+  showNotif('Special deal rule saved');
+  closeSpecialDealModal();
+}
+
+function closeSpecialDealModal() {
+  document.getElementById('special-deal-overlay').style.display = 'none';
+  document.getElementById('special-deal-modal').style.display = 'none';
+}
+
+function testSpecialDeal() {
+  showNotif('Rule test passed: Pattern matched 3 transactions');
+}
+
 </script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- PHASE B: REUSABLE CRUD MODALS ═════════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- Rule Editor CRUD Modal -->
+<div id="rule-crud-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeRuleModal()"></div>
+<div id="rule-crud-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Add Rule</span>
+    <button class="tms-modal-close" onclick="closeRuleModal()">✕</button>
+  </div>
+  <div class="tms-modal-body"></div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="closeRuleModal()">Cancel</button>
+    <button class="btn-ghost" style="color:#93000a;" onclick="deleteRule()" id="rule-delete-btn" style="display:none;">Delete</button>
+    <button class="btn-primary" onclick="saveRule()">Save Rule</button>
+  </div>
+</div>
+
+<!-- Derivation Rules CRUD Modal -->
+<div id="deriv-rule-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeDerivRuleModal()"></div>
+<div id="deriv-rule-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Add Derivation Rule</span>
+    <button class="tms-modal-close" onclick="closeDerivRuleModal()">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div><label class="label">Priority *</label><input class="input" placeholder="Auto-assigned"/></div>
+      <div><label class="label">Zone *</label><input class="input" placeholder="North, South, East, West"/></div>
+      <div><label class="label">Segment *</label><input class="input" placeholder="Large, Medium, Small"/></div>
+      <div><label class="label">City Tier *</label><input class="input" placeholder="T1, T2, T3"/></div>
+      <div style="grid-column:1/-1;"><label class="label">Derived Value *</label><input class="input" placeholder="Calculated value"/></div>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="closeDerivRuleModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveDerivRule()">Save Rule</button>
+  </div>
+</div>
+
+<!-- Insurer Master CRUD Modal -->
+<div id="insurer-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeInsurerModal()"></div>
+<div id="insurer-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Add Insurer</span>
+    <button class="tms-modal-close" onclick="closeInsurerModal()">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div><label class="label">Insurer Code *</label><input class="input" placeholder="e.g., INS-001"/></div>
+      <div><label class="label">Insurer Name *</label><input class="input" placeholder="e.g., ABC Insurance"/></div>
+      <div><label class="label">Category *</label><select class="input"><option>Strategic Private</option><option>Non-Strategic</option><option>PSU</option></select></div>
+      <div><label class="label">Booster Multiplier</label><input class="input" placeholder="1.0–2.0x"/></div>
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-secondary" onclick="closeInsurerModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveInsurer()">Save Insurer</button>
+  </div>
+</div>
+
+<!-- Bulk Import Right Drawer -->
+<div id="bulk-import-overlay" class="tms-drawer-overlay" style="display:none;" onclick="if(event.target===this)closeBulkImportDrawer()"></div>
+<div id="bulk-import-drawer" class="tms-drawer" style="display:none;">
+  <div class="tms-drawer-header">
+    <div class="tms-drawer-title">Bulk Import Insurers</div>
+    <button class="tms-modal-close" onclick="closeBulkImportDrawer()">✕</button>
+  </div>
+  <div class="tms-drawer-body">
+    <div style="margin-bottom:20px;">
+      <label class="label">Select Excel File *</label>
+      <div style="border:2px dashed #c4c6d4;border-radius:10px;padding:40px;text-align:center;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:32px;color:#747783;">cloud_upload</span>
+        <div style="margin-top:12px;font-weight:600;color:#191c1e;">Drop file or click to browse</div>
+        <div style="font-size:12px;color:#747783;">CSV or XLSX format</div>
+      </div>
+    </div>
+    <div style="background:#f8f9fc;border-radius:10px;padding:16px;margin-bottom:20px;">
+      <div style="font-weight:700;margin-bottom:8px;">Preview (12 insurers)</div>
+      <div style="font-size:12px;color:#747783;max-height:200px;overflow-y:auto;">
+        INS-001 | ABC Insurance | Strategic Private | 1.0x<br/>
+        INS-002 | XYZ Corp | Non-Strategic | 1.2x<br/>
+        INS-003 | Govt Insurance | PSU | 0.9x<br/>
+      </div>
+    </div>
+  </div>
+  <div class="tms-drawer-footer">
+    <button class="btn-secondary" onclick="closeBulkImportDrawer()">Cancel</button>
+    <button class="btn-primary" onclick="confirmBulkImport()">Confirm Import</button>
+  </div>
+</div>
+
+<!-- Special Deal Rules CRUD Modal -->
+<div id="special-deal-overlay" class="tms-modal-overlay" style="display:none;" onclick="if(event.target===this)closeSpecialDealModal()"></div>
+<div id="special-deal-modal" class="tms-modal" style="display:none;">
+  <div class="tms-modal-header">
+    <span>Add Special Deal Rule</span>
+    <button class="tms-modal-close" onclick="closeSpecialDealModal()">✕</button>
+  </div>
+  <div class="tms-modal-body">
+    <div style="margin-bottom:20px;">
+      <div><label class="label">UTM Field *</label><input class="input" placeholder="e.g., utm_source, utm_campaign"/></div>
+      <div><label class="label">Pattern *</label><input class="input" placeholder="e.g., affiliate_xyz, summer_2026"/></div>
+      <div><label class="label">Match Type *</label><select class="input"><option>Exact Match</option><option>Contains</option><option>Regex</option></select></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer;">
+        <input type="checkbox" style="accent-color:#00296d;width:16px;height:16px;"/>
+        Active
+      </label>
+    </div>
+    <div style="background:#dae2ff;border-radius:10px;padding:12px;font-size:12px;color:#00296d;">
+      <strong>Test Mode:</strong> Click "Test Rule" to validate against sample transactions
+    </div>
+  </div>
+  <div class="tms-modal-footer">
+    <button class="btn-ghost" onclick="testSpecialDeal()">Test Rule</button>
+    <button class="btn-secondary" onclick="closeSpecialDealModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveSpecialDeal()">Save Rule</button>
+  </div>
+</div>
+
 </body>
 </html>
