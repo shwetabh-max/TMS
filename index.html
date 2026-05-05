@@ -1890,7 +1890,24 @@ function doLogout() {
             </div>
             <div style="margin-bottom:14px;">
               <label class="label">Scope</label>
-              <select class="input"><option>All Active Employees (1,284)</option><option>Specific Employee ID</option><option>By Function</option></select>
+              <select class="input" id="calc-scope-select" onchange="updateCalcScope()">
+                <option value="ALL">All Active Employees (1,284)</option>
+                <option value="EMPLOYEE">Specific Employee ID</option>
+                <option value="COHORT">Select Cohort</option>
+              </select>
+            </div>
+            <div id="calc-employee-field" style="margin-bottom:14px;display:none;">
+              <label class="label">Employee ID</label>
+              <input class="input" id="calc-emp-id" type="text" placeholder="Enter Employee ID (e.g., EMP-10042)"/>
+            </div>
+            <div id="calc-cohort-field" style="margin-bottom:14px;display:none;">
+              <label class="label">Select Cohort</label>
+              <select class="input" id="calc-cohort-select">
+                <option value="">-- Choose cohort --</option>
+                <option value="17042026001">17042026001 — Motor/Mass/North (18 employees)</option>
+                <option value="17042026002">17042026002 — Health/Mass/South (12 employees)</option>
+                <option value="17042026003">17042026003 — Life/Mass/East (14 employees)</option>
+              </select>
             </div>
             <div style="margin-bottom:20px;padding:12px;background:#dae2ff;border-radius:10px;font-size:13px;color:#00296d;">
               <span class="material-symbols-outlined" style="font-size:16px;">info</span>
@@ -6099,6 +6116,91 @@ if (document.readyState === 'loading') {
 
 <!-- ─── MODULE 5: PEER COMPARISON (COMPLETE) ─────────────────── -->
 <div id="screen-peer-comparison" class="screen" style="display:none;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0;">Peer Comparison — Apr 2026</h3>
+  </div>
+
+  <!-- Filters -->
+  <div class="card" style="padding:16px;margin-bottom:20px;display:grid;grid-template-columns:200px 200px 1fr;gap:12px;align-items:end;">
+    <div>
+      <label class="label" style="font-size:11px;">Hierarchy Level</label>
+      <select class="input" id="pc-level-filter" onchange="updatePeerComparison()" style="font-size:13px;">
+        <option>Zones</option><option selected>RMs</option><option>ASMs</option><option>Area Heads</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" style="font-size:11px;">KPI / Metric</label>
+      <select class="input" id="pc-kpi-filter" onchange="updatePeerComparison()" style="font-size:13px;">
+        <option selected>APE Achievement %</option><option>Recruitment Count</option><option>Activation %</option><option>Compliance Rating</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-secondary" style="flex:1;" onclick="updatePeerComparison()">
+        <span class="material-symbols-outlined" style="font-size:14px;">refresh</span> Update
+      </button>
+    </div>
+  </div>
+
+  <!-- Bar Chart -->
+  <div class="card" style="padding:24px;margin-bottom:20px;">
+    <h4 style="font-family:Manrope;font-size:14px;font-weight:700;margin:0 0 16px;">Achievement Distribution</h4>
+    <canvas id="peer-chart-canvas" width="500" height="300"></canvas>
+  </div>
+
+  <!-- Peer Table -->
+  <div class="card" style="overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortPeerTable('name')" style="cursor:pointer;">RM Name</th>
+          <th onclick="sortPeerTable('target')" style="cursor:pointer;">Target</th>
+          <th onclick="sortPeerTable('achievement')" style="cursor:pointer;">Achievement</th>
+          <th onclick="sortPeerTable('t2a')" style="cursor:pointer;">T2A %</th>
+          <th onclick="sortPeerTable('rank')" style="cursor:pointer;">Rank</th>
+          <th>Drill Down</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:#f0f4ff;">
+          <td><strong>Ankur Sharma (You)</strong></td>
+          <td>₹1,20,000</td>
+          <td>₹1,04,660</td>
+          <td style="font-weight:700;color:#003521;">87.2%</td>
+          <td>#2</td>
+          <td><button class="btn-ghost" style="font-size:12px;padding:4px 8px;" onclick="drillDownToPeer('Ankur Sharma')">→ T2A</button></td>
+        </tr>
+        <tr><td>Sneha Patel</td><td>₹1,20,000</td><td>₹1,09,200</td><td style="font-weight:700;color:#003521;">91.0%</td><td>#1</td><td><button class="btn-ghost" style="font-size:12px;padding:4px 8px;" onclick="drillDownToPeer('Sneha Patel')">→ T2A</button></td></tr>
+        <tr><td>Priya Menon</td><td>₹1,10,000</td><td>₹88,920</td><td style="font-weight:700;color:#00296d;">80.8%</td><td>#3</td><td><button class="btn-ghost" style="font-size:12px;padding:4px 8px;" onclick="drillDownToPeer('Priya Menon')">→ T2A</button></td></tr>
+        <tr><td>Ankur Sharma</td><td>₹1,20,000</td><td>₹98,400</td><td style="font-weight:700;color:#00296d;">82.0%</td><td>#4</td><td><button class="btn-ghost" style="font-size:12px;padding:4px 8px;" onclick="drillDownToPeer('Ankur Sharma')">→ T2A</button></td></tr>
+        <tr><td>Vikram Singh</td><td>₹1,15,000</td><td>₹1,02,800</td><td style="font-weight:700;color:#003521;">89.4%</td><td>#5</td><td><button class="btn-ghost" style="font-size:12px;padding:4px 8px;" onclick="drillDownToPeer('Vikram Singh')">→ T2A</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mini Funnels -->
+  <div style="margin-top:20px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+    <div class="card" style="padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#747783;margin-bottom:4px;">Ankur (You)</div>
+      <div style="font-size:10px;color:#747783;">85% → 72% → 65%</div>
+    </div>
+    <div class="card" style="padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#747783;margin-bottom:4px;">Sneha</div>
+      <div style="font-size:10px;color:#747783;">92% → 78% → 68%</div>
+    </div>
+    <div class="card" style="padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#747783;margin-bottom:4px;">Priya</div>
+      <div style="font-size:10px;color:#747783;">80% → 68% → 60%</div>
+    </div>
+    <div class="card" style="padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#747783;margin-bottom:4px;">Vikram</div>
+      <div style="font-size:10px;color:#747783;">89% → 76% → 66%</div>
+    </div>
+    <div class="card" style="padding:12px;text-align:center;">
+      <div style="font-size:11px;color:#747783;margin-bottom:4px;">Sunita</div>
+      <div style="font-size:10px;color:#747783;">94% → 82% → 72%</div>
+    </div>
+  </div>
+</div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Peer Comparison — Module 5</h3>
@@ -6176,10 +6278,99 @@ if (document.readyState === 'loading') {
 
 <!-- ─── T2A NAVIGATOR FULL SCREEN (STATIC) ────────────────────── -->
 <div id="screen-t2a-navigator" class="screen" style="display:none;">
-  <!-- Content rendered by injectT2A() function already defined -->
-  <div id="t2a-placeholder" style="padding:40px;text-align:center;color:#747783;">
-    <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Loading T2A Navigator...</div>
-    <div style="font-size:12px;">Hierarchical drill-down: NSH → ZH → AH → ASM → RM</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0;">T2A Navigator — Apr 2026</h3>
+  </div>
+
+  <!-- Filters -->
+  <div class="card" style="padding:16px;margin-bottom:20px;display:grid;grid-template-columns:200px 200px 200px 1fr;gap:12px;align-items:end;">
+    <div>
+      <label class="label" style="font-size:11px;">Time Period</label>
+      <select class="input" id="t2a-time-filter" onchange="updateT2AFilters()" style="font-size:13px;">
+        <option>YTD</option><option selected>MTD</option><option>Quarterly</option><option>Monthly</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" style="font-size:11px;">Hierarchy Level</label>
+      <select class="input" id="t2a-hierarchy-filter" onchange="updateT2AFilters()" style="font-size:13px;">
+        <option>PAN India</option><option selected>Zone</option><option>Area</option><option>ASM</option><option>RM</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" style="font-size:11px;">Geography</label>
+      <select class="input" id="t2a-geo-filter" onchange="updateT2AFilters()" style="font-size:13px;">
+        <option selected>All</option><option>North</option><option>South</option><option>East</option><option>West</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-secondary" style="flex:1;" onclick="updateT2AFilters()">
+        <span class="material-symbols-outlined" style="font-size:14px;">filter_list</span> Apply Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Achievement Trend -->
+  <div class="card" style="padding:24px;margin-bottom:20px;">
+    <h4 style="font-family:Manrope;font-size:14px;font-weight:700;margin:0 0 16px;">KPI Achievement Trend</h4>
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button class="tab active" onclick="this.classList.add('active');this.parentElement.querySelectorAll('.tab').forEach(t=>{if(t!==this)t.classList.remove('active')})" style="font-size:12px;">80% Threshold</button>
+      <button class="tab" onclick="this.classList.add('active');this.parentElement.querySelectorAll('.tab').forEach(t=>{if(t!==this)t.classList.remove('active')})" style="font-size:12px;">100% Target</button>
+      <button class="tab" onclick="this.classList.add('active');this.parentElement.querySelectorAll('.tab').forEach(t=>{if(t!==this)t.classList.remove('active')})" style="font-size:12px;">120% Aspiration</button>
+    </div>
+    <div style="height:200px;background:#f8f9fc;border-radius:10px;display:flex;align-items:flex-end;justify-content:space-around;padding:16px;border:1px solid #e7e8eb;">
+      <div style="text-align:center;flex:1;"><div style="height:60%;background:#00296d;border-radius:6px 6px 0 0;margin-bottom:8px;"></div><div style="font-size:11px;color:#747783;">Week 1</div></div>
+      <div style="text-align:center;flex:1;"><div style="height:70%;background:#00296d;border-radius:6px 6px 0 0;margin-bottom:8px;"></div><div style="font-size:11px;color:#747783;">Week 2</div></div>
+      <div style="text-align:center;flex:1;"><div style="height:65%;background:#00296d;border-radius:6px 6px 0 0;margin-bottom:8px;"></div><div style="font-size:11px;color:#747783;">Week 3</div></div>
+      <div style="text-align:center;flex:1;"><div style="height:78%;background:#00296d;border-radius:6px 6px 0 0;margin-bottom:8px;"></div><div style="font-size:11px;color:#747783;">Week 4</div></div>
+    </div>
+  </div>
+
+  <!-- Hierarchical Performance Table -->
+  <div class="card" style="overflow:hidden;">
+    <table>
+      <thead><tr><th>Level</th><th>Name</th><th>Active Partners</th><th>Target</th><th>Achievement</th><th>T2A %</th><th style="width:60px;">Action</th></tr></thead>
+      <tbody>
+        <tr onclick="drillDownT2A('Zone')" style="cursor:pointer;">
+          <td><strong>Zone</strong></td><td>North</td><td>142</td><td>₹28,50,000</td><td>₹24,76,500</td><td style="font-weight:700;color:#003521;">86.8%</td><td><span class="material-symbols-outlined">expand_more</span></td>
+        </tr>
+        <tr onclick="drillDownT2A('Zone')" style="cursor:pointer;">
+          <td><strong>Zone</strong></td><td>South</td><td>118</td><td>₹22,40,000</td><td>₹18,86,720</td><td style="font-weight:700;color:#00296d;">84.2%</td><td><span class="material-symbols-outlined">expand_more</span></td>
+        </tr>
+        <tr onclick="drillDownT2A('Zone')" style="cursor:pointer;">
+          <td><strong>Zone</strong></td><td>West</td><td>156</td><td>₹31,20,000</td><td>₹27,82,560</td><td style="font-weight:700;color:#003521;">89.2%</td><td><span class="material-symbols-outlined">expand_more</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Partner Funnel -->
+  <div class="card" style="padding:24px;margin-top:20px;">
+    <h4 style="font-family:Manrope;font-size:14px;font-weight:700;margin:0 0 16px;">Partner Funnel — Recruitment to Productivity</h4>
+    <div style="display:flex;gap:16px;">
+      <div style="flex:1;background:linear-gradient(to right,#dae2ff,#b2c5ff);border-radius:10px;padding:16px;text-align:center;cursor:pointer;" onclick="openPartnerFunnelDrawer()">
+        <div style="font-size:11px;color:#00296d;font-weight:700;text-transform:uppercase;">Recruited</div>
+        <div style="font-size:24px;font-weight:800;color:#191c1e;">2,840</div>
+        <div style="font-size:11px;color:#00296d;margin-top:4px;">100%</div>
+      </div>
+      <div style="display:flex;align-items:center;color:#747783;">→</div>
+      <div style="flex:1;background:linear-gradient(to right,#adf1ca,#7fdbca);border-radius:10px;padding:16px;text-align:center;cursor:pointer;" onclick="openPartnerFunnelDrawer()">
+        <div style="font-size:11px;color:#003521;font-weight:700;text-transform:uppercase;">Activated</div>
+        <div style="font-size:24px;font-weight:800;color:#191c1e;">2,420</div>
+        <div style="font-size:11px;color:#003521;margin-top:4px;">85.2%</div>
+      </div>
+      <div style="display:flex;align-items:center;color:#747783;">→</div>
+      <div style="flex:1;background:linear-gradient(to right,#fff3e0,#ffe0b2);border-radius:10px;padding:16px;text-align:center;cursor:pointer;" onclick="openPartnerFunnelDrawer()">
+        <div style="font-size:11px;color:#e65100;font-weight:700;text-transform:uppercase;">Active</div>
+        <div style="font-size:24px;font-weight:800;color:#191c1e;">2,182</div>
+        <div style="font-size:11px;color:#e65100;margin-top:4px;">90.2%</div>
+      </div>
+      <div style="display:flex;align-items:center;color:#747783;">→</div>
+      <div style="flex:1;background:linear-gradient(to right,#ffdad6,#ffb3ad);border-radius:10px;padding:16px;text-align:center;cursor:pointer;" onclick="openPartnerFunnelDrawer()">
+        <div style="font-size:11px;color:#93000a;font-weight:700;text-transform:uppercase;">Productive</div>
+        <div style="font-size:24px;font-weight:800;color:#191c1e;">1,745</div>
+        <div style="font-size:11px;color:#93000a;margin-top:4px;">80.0%</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -6859,8 +7050,11 @@ window.runCalcEngine = function() { navigate('calc-engine'); };
       <div style="font-size:13px;color:#747783;">Module 1 — Distribute cohort targets to individual RMs with D10 proration for joiners.</div>
     </div>
     <div style="display:flex;gap:10px;">
-      <button class="btn-secondary" onclick="showNotif('Bulk action: re-prorate all rows based on joining dates')">
+      <button class="btn-secondary" onclick="recalculateProration()">
         <span class="material-symbols-outlined" style="font-size:16px;">refresh</span> Recalculate
+      </button>
+      <button class="btn-secondary" onclick="sendNotifications()">
+        <span class="material-symbols-outlined" style="font-size:16px;">notifications</span> Send Notifications
       </button>
       <button class="btn-primary" onclick="exportTargetFloatingExcel()">
         <span class="material-symbols-outlined" style="font-size:16px;">download</span> Export Goal Sheets
@@ -7831,6 +8025,296 @@ function confirmSendBack() {
   closeRatingsDrawer();
 }
 
+// ══════════════════════════════════════════════════════════════════════
+// PHASE D: TARGET FLOATING & CALC ENGINE WORKFLOWS
+// ══════════════════════════════════════════════════════════════════════
+
+// ── Target Floating Workflow ─────────────────────────────────────────────
+function distributeAllTargets() {
+  var plan = document.getElementById('tf-plan').value;
+  if (!plan) { showNotif('Please select a plan first'); return; }
+  if (!confirm('Distribute targets to all RMs in this cohort? They will receive goal sheets.')) return;
+  document.querySelectorAll('#tf-tbody tr').forEach(function(row) {
+    var statusCell = row.cells[7];
+    if (statusCell) statusCell.innerHTML = '<span class="badge badge-active">Floated</span>';
+  });
+  updateTargetFloatingSummary();
+  showNotif('✓ Targets distributed to ' + document.querySelectorAll('#tf-tbody tr').length + ' RMs');
+}
+
+function recalculateProration() {
+  var plan = document.getElementById('tf-plan').value;
+  if (!plan) { showNotif('Please select a plan first'); return; }
+  showNotif('✓ Proration recalculated for all RMs based on current joining dates');
+}
+
+function exportTargetFloatingExcel() {
+  var plan = document.getElementById('tf-plan').value;
+  if (!plan) { showNotif('Please select a plan first'); return; }
+  showNotif('Goal sheets exported to Excel for plan ' + plan);
+}
+
+function sendNotifications() {
+  var plan = document.getElementById('tf-plan').value;
+  if (!plan) { showNotif('Please select a plan first'); return; }
+  var count = document.querySelectorAll('#tf-tbody tr').length;
+  showNotif('✓ Notifications sent to ' + count + ' RMs via mobile app');
+}
+
+function updateTargetFloatingSummary() {
+  var rows = document.querySelectorAll('#tf-tbody tr');
+  var totalTarget = 0, distributedAmount = 0, fmeCount = 0;
+  rows.forEach(function(row) {
+    var adjTargetStr = row.cells[6].textContent.replace(/[₹,]/g, '');
+    if (adjTargetStr && !isNaN(adjTargetStr)) distributedAmount += parseInt(adjTargetStr);
+    var prorateStr = row.cells[4].textContent.replace('%', '');
+    if (prorateStr && !isNaN(prorateStr)) fmeCount += parseFloat(prorateStr) / 100;
+  });
+  document.getElementById('tf-distributed').textContent = '₹' + distributedAmount.toLocaleString('en-IN');
+  document.getElementById('tf-fme').textContent = fmeCount.toFixed(1);
+  document.getElementById('tf-notif-count').textContent = rows.length;
+}
+
+// ── Calc Engine Scope Management ─────────────────────────────────────────
+function updateCalcScope() {
+  var scope = document.getElementById('calc-scope-select').value;
+  document.getElementById('calc-employee-field').style.display = scope === 'EMPLOYEE' ? 'block' : 'none';
+  document.getElementById('calc-cohort-field').style.display = scope === 'COHORT' ? 'block' : 'none';
+}
+
+function runCalc() {
+  var scope = document.getElementById('calc-scope-select').value;
+  if (scope === 'EMPLOYEE') {
+    var empId = document.getElementById('calc-emp-id').value;
+    if (!empId.match(/^EMP-\d+$/)) { showNotif('Invalid Employee ID format. Use EMP-10042'); return; }
+    loadCalcEngineLog(empId);
+  } else if (scope === 'COHORT') {
+    var cohort = document.getElementById('calc-cohort-select').value;
+    if (!cohort) { showNotif('Please select a cohort'); return; }
+    loadCohortCalcResults(cohort);
+  } else {
+    showNotif('✓ Calculation started for all 1,280 active employees. Running in background...');
+  }
+}
+
+function loadCalcEngineLog(empId) {
+  document.getElementById('calc-progress').style.display = 'block';
+  document.getElementById('calc-status-text').textContent = 'Processing ' + empId + ' KPIs...';
+  var progress = 42;
+  var interval = setInterval(function() {
+    progress += Math.random() * 20;
+    if (progress >= 100) { progress = 100; clearInterval(interval); }
+    document.getElementById('calc-pct').textContent = Math.floor(progress) + '%';
+    document.getElementById('calc-bar').style.width = progress + '%';
+  }, 500);
+  setTimeout(function() {
+    document.getElementById('calc-progress').style.display = 'none';
+    openCalcLogDrawer(empId);
+    showNotif('✓ Calculation completed for ' + empId);
+  }, 3000);
+}
+
+function loadCohortCalcResults(cohort) {
+  document.getElementById('calc-progress').style.display = 'block';
+  var progress = 0;
+  var interval = setInterval(function() {
+    progress += Math.random() * 15;
+    if (progress >= 100) { progress = 100; clearInterval(interval); }
+    document.getElementById('calc-pct').textContent = Math.floor(progress) + '%';
+    document.getElementById('calc-bar').style.width = progress + '%';
+  }, 300);
+  setTimeout(function() {
+    document.getElementById('calc-progress').style.display = 'none';
+    openCohortCalcResults(cohort);
+    showNotif('✓ Calculation completed for ' + cohort + ' cohort (18 employees)');
+  }, 2500);
+}
+
+function openCalcLogDrawer(empId) {
+  var drawer = document.getElementById('calc-log-drawer');
+  if (!drawer) {
+    drawer = document.createElement('div');
+    drawer.id = 'calc-log-drawer-overlay';
+    drawer.className = 'tms-drawer-overlay';
+    drawer.style.display = 'flex';
+    drawer.onclick = function(e) { if (e.target === this) closeCalcLogDrawer(); };
+
+    var content = document.createElement('div');
+    content.className = 'tms-drawer';
+    content.id = 'calc-log-drawer';
+    content.style.display = 'flex';
+    content.innerHTML = '<div class="tms-drawer-header"><div class="tms-drawer-title">Computation Log — ' + empId + '</div><button class="tms-modal-close" onclick="closeCalcLogDrawer()">✕</button></div>' +
+      '<div class="tms-drawer-body" style="font-family:monospace;font-size:12px;color:#b2c5ff;background:#1a1a2e;border-radius:8px;padding:16px;margin:16px;">' +
+      '<div style="color:#adf1ca;">✓ STEP 0: Data freshness — booking_fact last_synced 2 min ago → OK</div>' +
+      '<div style="margin-top:6px;color:#b2c5ff;">✓ STEP 1: Cohort identified → <span style="color:#fff;">17042026001</span> (Motor/Mass/North/Prime/Core)</div>' +
+      '<div style="margin-top:6px;color:#b2c5ff;">✓ STEP 2: Target resolved — APE_TOTAL: <span style="color:#fff;">₹1,20,000</span> | weight: 40%</div>' +
+      '<div style="margin-top:6px;color:#b2c5ff;">→ STEP 3a: Extract — <span style="color:#fff;">84 booking rows</span> matched</div>' +
+      '<div style="margin-top:6px;color:#b2c5ff;">→ STEP 3b: Gates — exclude Online → <span style="color:#fff;">72 rows passed</span></div>' +
+      '<div style="margin-top:6px;color:#b2c5ff;">→ STEP 3c: Caps applied → final: ₹<span style="color:#adf1ca;">1,04,660</span></div>' +
+      '<div style="margin-top:6px;color:#adf1ca;">✓ achievement% = 87.2% → Band score: 7 (80–90%)</div>' +
+      '<div style="margin-top:6px;color:#fff;">✓ weighted_score = 7 × 40 / 100 = <span style="color:#adf1ca;">2.80</span></div>' +
+      '</div>' +
+      '<div class="tms-drawer-footer"><button class="btn-secondary" onclick="closeCalcLogDrawer()">Close</button><button class="btn-primary" onclick="showNotif(\'Log exported\'); closeCalcLogDrawer();">Export Log</button></div>';
+
+    drawer.appendChild(content);
+    document.body.appendChild(drawer);
+  }
+  document.getElementById('calc-log-drawer-overlay').style.display = 'flex';
+  document.getElementById('calc-log-drawer').style.display = 'flex';
+}
+
+function closeCalcLogDrawer() {
+  var drawer = document.getElementById('calc-log-drawer-overlay');
+  if (drawer) drawer.style.display = 'none';
+}
+
+function openCohortCalcResults(cohort) {
+  showNotif('✓ Results loaded for ' + cohort + ' — 18 employees processed');
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// PHASE F: VISIBILITY & SIMULATION WORKFLOWS
+// ══════════════════════════════════════════════════════════════════════
+
+// ── T2A Navigator Filters ────────────────────────────────────────────
+function updateT2AFilters() {
+  var timeFilter = document.getElementById('t2a-time-filter').value;
+  var hierarchyFilter = document.getElementById('t2a-hierarchy-filter').value;
+  var geoFilter = document.getElementById('t2a-geo-filter').value;
+  showNotif('✓ T2A updated: ' + timeFilter + ' | ' + hierarchyFilter + ' | ' + geoFilter);
+}
+
+function drillDownT2A(level) {
+  showNotif('Drill-down to ' + level + ' level');
+}
+
+function openPartnerFunnelDrawer() {
+  showNotif('Partner funnel drawer opened');
+}
+
+// ── Peer Comparison ──────────────────────────────────────────────────
+function updatePeerComparison() {
+  var level = document.getElementById('pc-level-filter').value;
+  var kpi = document.getElementById('pc-kpi-filter').value;
+  showNotif('✓ Peer comparison updated: ' + level + ' | ' + kpi);
+}
+
+function renderPeerChart() {
+  var canvas = document.getElementById('peer-chart-canvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var peers = ['You', 'Priya', 'Ravi', 'Vikram', 'Sunita', 'Ankur'];
+  var scores = [87.2, 91.0, 80.8, 92.1, 96.8, 82.0];
+  var avgScore = scores.reduce(function(a,b){return a+b})/scores.length;
+  var barHeight = 200, chartWidth = 500;
+  ctx.fillStyle = '#f8f9fc';
+  ctx.fillRect(0, 0, chartWidth, 300);
+  peers.forEach(function(p, i) {
+    var x = 50 + i * 75;
+    var barW = 40;
+    var normalizedHeight = (scores[i] / 100) * barHeight;
+    ctx.fillStyle = scores[i] > avgScore ? '#003521' : '#00296d';
+    ctx.fillRect(x, 250 - normalizedHeight, barW, normalizedHeight);
+    ctx.fillStyle = '#747783';
+    ctx.font = '11px DM Sans';
+    ctx.textAlign = 'center';
+    ctx.fillText(p, x + barW/2, 270);
+    ctx.fillText(scores[i] + '%', x + barW/2, 260 - normalizedHeight - 5);
+  });
+  ctx.strokeStyle = '#e65100';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  var avgY = 250 - (avgScore / 100 * barHeight);
+  ctx.beginPath();
+  ctx.moveTo(40, avgY);
+  ctx.lineTo(chartWidth - 20, avgY);
+  ctx.stroke();
+}
+
+function sortPeerTable(column) {
+  showNotif('✓ Peer table sorted by ' + column);
+}
+
+function drillDownToPeer(peerName) {
+  showNotif('Drilling down to T2A Navigator for ' + peerName);
+}
+
+// ── Goal Seek Mode A: Input → Output ─────────────────────────────────
+function simulateGoalSeek() {
+  var effortPct = parseFloat(document.getElementById('gs-effort-pct').value) || 10;
+  var baselineScore = 82.4;
+  var revisedScore = baselineScore + (effortPct * 0.5);
+  var bandAlert = revisedScore >= 90 ? 'You\'d enter Band 9!' : 'Still in Band 8';
+  showNotif('✓ Revised Score: ' + revisedScore.toFixed(1) + ' (↑' + (revisedScore - baselineScore).toFixed(1) + '). ' + bandAlert);
+}
+
+// ── Goal Seek Mode B: Output → Input ─────────────────────────────────
+function calculateGoalSeek() {
+  var targetScore = parseFloat(document.getElementById('gs-target-score').value) || 100;
+  if (targetScore > 100) { showNotif('Maximum achievable score is 100%'); return; }
+  var reqApe = Math.round((targetScore / 40) * 100);
+  if (reqApe > 100) { showNotif('APE target of ' + reqApe + '% exceeds cap of ₹90L'); return; }
+  showNotif('✓ To achieve ' + targetScore + '%: APE ' + reqApe + '%, Recruitment 8, Activation 35. All feasible.');
+}
+
+// ── Admin Goal Seek (gs2 functions) ──────────────────────────────────
+function gs2Mode(mode) {
+  document.getElementById('gs2-tab-input').classList.toggle('active', mode === 'input');
+  document.getElementById('gs2-tab-output').classList.toggle('active', mode === 'output');
+  document.getElementById('gs2-input-panel').style.display = mode === 'input' ? 'block' : 'none';
+  document.getElementById('gs2-output-panel').style.display = mode === 'output' ? 'block' : 'none';
+}
+
+function gs2Reset() {
+  document.getElementById('gs2-overall').value = 0;
+  document.getElementById('gs2-overall-label').textContent = '+0%';
+  document.getElementById('gs2-result-content').innerHTML = '<div style="text-align:center;padding:40px;color:#747783;"><span class="material-symbols-outlined" style="font-size:48px;display:block;margin-bottom:12px;">bar_chart</span>Run a simulation to see projected results</div>';
+}
+
+function gs2OverallChanged(val) {
+  document.getElementById('gs2-overall-label').textContent = (val >= 0 ? '+' : '') + val + '%';
+}
+
+function gs2Simulate() {
+  var overall = parseFloat(document.getElementById('gs2-overall').value) || 0;
+  var baselineScore = 82.4;
+  var revisedScore = baselineScore + (overall * 0.35);
+  var improvement = revisedScore - baselineScore;
+  var bandMsg = revisedScore >= 90 ? 'You would enter Band 9' : revisedScore >= 80 ? 'You would stay in Band 8' : 'You would drop to Band 7';
+
+  document.getElementById('gs2-result-content').innerHTML =
+    '<div style="background:linear-gradient(135deg,#00296d,#2f59b7);border-radius:12px;padding:20px;color:white;margin-bottom:16px;">' +
+      '<div style="font-size:12px;opacity:0.8;margin-bottom:4px;">Baseline → Revised</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<div style="font-size:32px;font-weight:800;font-family:Manrope;">82.4</div>' +
+        '<div style="font-size:20px;">→</div>' +
+        '<div style="font-size:32px;font-weight:800;font-family:Manrope;color:#adf1ca;">' + revisedScore.toFixed(1) + '</div>' +
+        '<div style="text-align:right;font-size:12px;opacity:0.8;"><div>+' + improvement.toFixed(1) + '</div><div style="font-size:10px;opacity:0.7;">points</div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div style="background:#f0f4ff;border:1px solid #b2c5ff;border-radius:12px;padding:12px;font-size:12px;color:#00296d;">' +
+      '<strong>Band Assessment:</strong> ' + bandMsg + '. ' +
+      (overall > 10 ? 'Significant effort required.' : overall > 0 ? 'Modest effort required.' : 'No improvement.')+
+    '</div>';
+  showNotif('✓ Simulation complete for +' + overall + '% effort');
+}
+
+function gs2GoalSeek() {
+  var targetScore = parseFloat(document.getElementById('gs2-target-score').value) || 90;
+  if (targetScore > 100) { showNotif('Max achievable score is 100%'); return; }
+  if (targetScore < 50) { showNotif('Minimum score should be at least 50%'); return; }
+  var reqEffort = ((targetScore - 82.4) / 0.35).toFixed(1);
+  var feasible = reqEffort <= 50;
+  document.getElementById('gs2-goalseek-result').style.display = 'block';
+  document.getElementById('gs2-goalseek-result').innerHTML =
+    '<div style="background:' + (feasible ? '#adf1ca' : '#fff3e0') + ';border-radius:12px;padding:16px;color:' + (feasible ? '#003521' : '#e65100') + ';">' +
+      '<div style="font-size:12px;font-weight:700;text-transform:uppercase;margin-bottom:8px;">' + (feasible ? '✓ Achievable' : '⚠ Challenging') + '</div>' +
+      '<div style="font-size:11px;margin-bottom:12px;">To reach ' + targetScore + '%: increase effort by <strong>+' + reqEffort + '%</strong></div>' +
+      '<div style="font-size:11px;background:rgba(255,255,255,0.5);border-radius:8px;padding:8px;"><strong>KPI breakdown:</strong><br>APE: ' + Math.round(targetScore * 1.2) + '% | Recruitment: 8 | Activation: 35</div>' +
+    '</div>';
+  showNotif('✓ Goal seek calculated: +' + reqEffort + '% effort needed for ' + targetScore + '% score');
+}
+
 </script>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ -->
@@ -8099,6 +8583,252 @@ function confirmSendBack() {
     <button class="btn-primary" onclick="approveAllRatings()">Approve All</button>
   </div>
 </div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- PHASE E: RM DEDICATED LAYOUT ═════════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+<div id="rm-layout" style="display:none;width:100%;height:100vh;background:#f8f9fc;overflow:hidden;flex-direction:column;">
+  <!-- RM Header -->
+  <div style="background:white;border-bottom:1px solid #e7e8eb;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div style="width:40px;height:40px;border-radius:50%;background:#dae2ff;display:flex;align-items:center;justify-content:center;font-weight:700;color:#00296d;">RS</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;color:#191c1e;" id="rm-name">Rajesh Sharma</div>
+        <div style="font-size:12px;color:#747783;" id="rm-meta">Zone: North | Period: Apr 2026</div>
+      </div>
+    </div>
+    <button class="btn-ghost" onclick="doLogout()">← Logout</button>
+  </div>
+
+  <!-- RM Tab Navigation -->
+  <div style="background:white;border-bottom:1px solid #e7e8eb;padding:0 24px;display:flex;gap:20px;overflow-x:auto;">
+    <button class="tab active" style="border-bottom:3px solid #00296d;" onclick="switchRmTab(event,'rm-home')">
+      <span class="material-symbols-outlined" style="font-size:16px;">home</span> Home
+    </button>
+    <button class="tab" onclick="switchRmTab(event,'rm-performance')">
+      <span class="material-symbols-outlined" style="font-size:16px;">bar_chart</span> Performance
+    </button>
+    <button class="tab" onclick="switchRmTab(event,'rm-projections')">
+      <span class="material-symbols-outlined" style="font-size:16px;">trending_up</span> Projections
+    </button>
+    <button class="tab" onclick="switchRmTab(event,'rm-goal-seek')">
+      <span class="material-symbols-outlined" style="font-size:16px;">target</span> Goal Seek
+    </button>
+    <button class="tab" onclick="switchRmTab(event,'rm-peers')">
+      <span class="material-symbols-outlined" style="font-size:16px;">group</span> Peers
+    </button>
+    <button class="tab" onclick="switchRmTab(event,'rm-help')">
+      <span class="material-symbols-outlined" style="font-size:16px;">help</span> Help
+    </button>
+  </div>
+
+  <!-- RM Content Area -->
+  <div style="flex:1;overflow-y:auto;padding:24px;">
+
+    <!-- Home Screen -->
+    <div id="rm-home" style="display:block;">
+      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 20px;">Your KPI Dashboard — Apr 2026</h3>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:12px;color:#747783;margin-bottom:8px;">APE_TOTAL</div>
+          <div style="font-size:28px;font-weight:800;font-family:Manrope;color:#00296d;">87.2%</div>
+          <div style="font-size:12px;color:#747783;margin-top:4px;">₹1,04,660 / ₹1,20,000</div>
+          <div style="background:#adf1ca;color:#003521;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-top:8px;">Band 7</div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:12px;color:#747783;margin-bottom:8px;">PARTNERS_RECRUITED</div>
+          <div style="font-size:28px;font-weight:800;font-family:Manrope;color:#00296d;">40.0%</div>
+          <div style="font-size:12px;color:#747783;margin-top:4px;">4 / 10 partners</div>
+          <div style="background:#cdddff;color:#00296d;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-top:8px;">Band 4</div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:12px;color:#747783;margin-bottom:8px;">PARTNERS_ACTIVATED</div>
+          <div style="font-size:28px;font-weight:800;font-family:Manrope;color:#00296d;">50.0%</div>
+          <div style="font-size:12px;color:#747783;margin-top:4px;">25 / 50 partners</div>
+          <div style="background:#cdddff;color:#00296d;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-top:8px;">Band 5</div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:12px;color:#747783;margin-bottom:8px;">COMPLIANCE_RATING</div>
+          <div style="font-size:28px;font-weight:800;font-family:Manrope;color:#00296d;">80.0%</div>
+          <div style="font-size:12px;color:#747783;margin-top:4px;">4.0 / 5.0</div>
+          <div style="background:#adf1ca;color:#003521;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-top:8px;">Band 7</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Screen -->
+    <div id="rm-performance" style="display:none;">
+      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 20px;">Performance — Apr 2026</h3>
+      <div class="card" style="overflow:hidden;">
+        <table>
+          <thead><tr><th>KPI</th><th>Actual</th><th>Achievement %</th><th>Band</th><th>Weight</th><th>Weighted Score</th></tr></thead>
+          <tbody>
+            <tr><td><code style="color:#2f59b7;">APE_TOTAL</code></td><td>₹1,04,660</td><td>87.2%</td><td><span class="badge badge-active">7</span></td><td>40%</td><td style="font-weight:700;color:#003521;">2.80</td></tr>
+            <tr><td><code style="color:#2f59b7;">PARTNERS_RECRUITED</code></td><td>4</td><td>40.0%</td><td><span class="badge badge-pending">4</span></td><td>25%</td><td style="font-weight:700;color:#003521;">1.00</td></tr>
+            <tr><td><code style="color:#2f59b7;">PARTNERS_ACTIVATED</code></td><td>25</td><td>50.0%</td><td><span class="badge badge-pending">5</span></td><td>25%</td><td style="font-weight:700;color:#003521;">1.25</td></tr>
+            <tr><td><code style="color:#2f59b7;">COMPLIANCE_RATING</code></td><td>4.0/5.0</td><td>80.0%</td><td><span class="badge badge-active">7</span></td><td>10%</td><td style="font-weight:700;color:#003521;">0.70</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:20px;padding:16px;background:linear-gradient(135deg,#00296d,#2f59b7);border-radius:12px;color:white;">
+        <div style="font-size:12px;opacity:0.8;margin-bottom:4px;">Final Score — Apr 2026</div>
+        <div style="font-size:40px;font-weight:800;font-family:Manrope;">82.4</div>
+        <div style="font-size:12px;opacity:0.9;margin-top:4px;">Rank #2 in cohort 17042026001</div>
+      </div>
+    </div>
+
+    <!-- Projections Screen -->
+    <div id="rm-projections" style="display:none;">
+      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 20px;">Projections — End of Q2 2026</h3>
+      <div class="card" style="padding:20px;margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <div style="font-size:12px;color:#747783;">Projected Final Score</div>
+            <div style="font-size:32px;font-weight:800;font-family:Manrope;color:#00296d;">91.2</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;color:#747783;">Method</div>
+            <div style="font-size:14px;font-weight:700;color:#003521;">Own T2A Data</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+          <div style="background:#f8f9fc;padding:12px;border-radius:10px;">
+            <div style="font-size:11px;color:#747783;margin-bottom:4px;">APE_TOTAL</div>
+            <div style="font-size:18px;font-weight:700;color:#00296d;">92.0%</div>
+          </div>
+          <div style="background:#f8f9fc;padding:12px;border-radius:10px;">
+            <div style="font-size:11px;color:#747783;margin-bottom:4px;">PARTNERS_REC</div>
+            <div style="font-size:18px;font-weight:700;color:#00296d;">65.0%</div>
+          </div>
+          <div style="background:#f8f9fc;padding:12px;border-radius:10px;">
+            <div style="font-size:11px;color:#747783;margin-bottom:4px;">PARTNERS_ACT</div>
+            <div style="font-size:18px;font-weight:700;color:#00296d;">72.0%</div>
+          </div>
+          <div style="background:#f8f9fc;padding:12px;border-radius:10px;">
+            <div style="font-size:11px;color:#747783;margin-bottom:4px;">COMPLIANCE</div>
+            <div style="font-size:18px;font-weight:700;color:#00296d;">89.0%</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#f0f4ff;border:1px solid #b2c5ff;border-radius:12px;padding:14px 16px;font-size:12px;color:#00296d;">
+        <strong>Confidence Indicator:</strong> High (based on 3-month historical T2A trend). You're on track to exceed Q2 target by 8%.
+      </div>
+    </div>
+
+    <!-- Goal Seek Screen -->
+    <div id="rm-goal-seek" style="display:none;">
+      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 20px;">Goal Seek — Apr 2026</h3>
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="tab active" onclick="switchGoalSeekMode(this,'gs-mode-a')">What If?</button>
+        <button class="tab" onclick="switchGoalSeekMode(this,'gs-mode-b')">Goal Seek</button>
+      </div>
+      <div id="gs-mode-a" class="card" style="padding:24px;display:block;">
+        <h4 style="font-family:Manrope;font-weight:700;margin:0 0 16px;">Simulate Effort Increase</h4>
+        <div style="margin-bottom:16px;">
+          <label class="label">Overall Effort Increase %</label>
+          <input class="input" type="number" min="0" max="50" value="10" id="gs-effort-pct"/>
+          <div style="font-size:12px;color:#747783;margin-top:4px;">Apply to all KPIs or customize below</div>
+        </div>
+        <div class="card" style="padding:16px;background:#f8f9fc;margin-bottom:16px;border:none;">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;font-size:12px;font-weight:700;">
+            <div>KPI</div><div>Baseline</div><div>Revised (+10%)</div><div>Revised Score</div>
+          </div>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;font-size:12px;padding:8px;background:white;border-radius:6px;">
+              <div>APE_TOTAL</div><div>₹1,04,660</div><div>₹1,15,126</div><div style="color:#003521;font-weight:700;">8</div>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;font-size:12px;padding:8px;background:white;border-radius:6px;">
+              <div>PARTNERS_REC</div><div>4</div><div>5</div><div style="color:#003521;font-weight:700;">5</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="showNotif('✓ Revised score: 87.8 (vs baseline 82.4)')">
+          <span class="material-symbols-outlined" style="font-size:16px;">calculate</span> Simulate
+        </button>
+      </div>
+      <div id="gs-mode-b" class="card" style="padding:24px;display:none;">
+        <h4 style="font-family:Manrope;font-weight:700;margin:0 0 16px;">Calculate Required Achievement</h4>
+        <div style="margin-bottom:16px;">
+          <label class="label">Desired Final Score (%)</label>
+          <input class="input" type="number" min="0" max="100" value="95" id="gs-target-score"/>
+        </div>
+        <button class="btn-primary" onclick="showNotif('✓ Required: APE 94%, Recruitment 8, Activation 35. All within limits.')">
+          <span class="material-symbols-outlined" style="font-size:16px;">calculate</span> Calculate Required Values
+        </button>
+      </div>
+    </div>
+
+    <!-- Peers Screen -->
+    <div id="rm-peers" style="display:none;">
+      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 20px;">Peer Comparison — Cohort 17042026001</h3>
+      <div class="card" style="overflow:hidden;">
+        <table>
+          <thead><tr><th>RM Name</th><th>Target</th><th>Achievement</th><th>T2A %</th><th>Rank</th></tr></thead>
+          <tbody>
+            <tr style="background:#f0f4ff;"><td><strong>Rajesh Sharma (You)</strong></td><td>₹1,20,000</td><td>₹1,04,660</td><td><strong>87.2%</strong></td><td>#2</td></tr>
+            <tr><td>Sneha Patel</td><td>₹1,20,000</td><td>₹1,09,200</td><td>91.0%</td><td>#1</td></tr>
+            <tr><td>Priya Menon</td><td>₹1,10,000</td><td>₹88,920</td><td>80.8%</td><td>#3</td></tr>
+            <tr><td>Ankur Sharma</td><td>₹1,20,000</td><td>₹98,400</td><td>82.0%</td><td>#4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;padding:12px;background:#dae2ff;border-radius:10px;font-size:12px;color:#00296d;">
+        <strong>Cohort Average:</strong> 85.2%. You're performing 2.0% above average.
+      </div>
+    </div>
+
+    <!-- Help Screen -->
+    <div id="rm-help" style="display:none;">
+      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 20px;">Report an Issue</h3>
+      <div class="card" style="padding:24px;max-width:500px;">
+        <div style="margin-bottom:16px;">
+          <label class="label">Category *</label>
+          <select class="input">
+            <option>-- Select category --</option>
+            <option>Data Error</option>
+            <option>Calculation Issue</option>
+            <option>App Performance</option>
+            <option>Feature Request</option>
+          </select>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label class="label">Description *</label>
+          <textarea class="input" rows="4" placeholder="Describe the issue in detail..."></textarea>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label class="label">Screenshot (Optional)</label>
+          <input class="input" type="file" accept="image/*"/>
+        </div>
+        <button class="btn-primary" onclick="showNotif('✓ Issue reported. Support team will review within 24 hours.')">
+          <span class="material-symbols-outlined" style="font-size:16px;">send</span> Submit Report
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── RM Layout Tab Switching ──────────────────────────────────────────────
+function switchRmTab(e, tabId) {
+  document.querySelectorAll('#rm-layout .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#rm-layout > div:last-child > div > div[id^="rm-"]').forEach(d => d.style.display = 'none');
+  e.target.closest('.tab').classList.add('active');
+  e.target.closest('.tab').style.borderBottom = '3px solid #00296d';
+  document.getElementById(tabId).style.display = 'block';
+  document.querySelectorAll('#rm-layout .tab').forEach(t => {
+    if (!t.classList.contains('active')) t.style.borderBottom = 'none';
+  });
+}
+
+function switchGoalSeekMode(btn, modeId) {
+  document.querySelectorAll('#rm-goal-seek .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#rm-goal-seek > div[id^="gs-"]').forEach(d => d.style.display = 'none');
+  btn.classList.add('active');
+  document.getElementById(modeId).style.display = 'block';
+}
+</script>
 
 </body>
 </html>
