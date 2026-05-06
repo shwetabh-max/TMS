@@ -544,31 +544,6 @@ function doLogout() {
 </div>
 
 
-      <!-- Nav for HR Admin -->
-      <div id="hr-nav" style="display:none;">
-        <div class="nav-item active" onclick="navigate('dashboard')">
-          <span class="material-symbols-outlined" style="font-size:20px;">dashboard</span>Dashboard
-        </div>
-        <div class="nav-item" onclick="navigate('employees')">
-          <span class="material-symbols-outlined" style="font-size:20px;">people</span>Employees
-        </div>
-        <div class="nav-item" onclick="navigate('cohorts')">
-          <span class="material-symbols-outlined" style="font-size:20px;">group_work</span>Cohorts (Read)
-        </div>
-      </div>
-
-      <!-- Nav for Manager -->
-      <div id="manager-nav" style="display:none;">
-        <div class="nav-item active" onclick="navigate('dashboard')">
-          <span class="material-symbols-outlined" style="font-size:20px;">groups</span>My Team
-        </div>
-        <div class="nav-item" onclick="navigate('manager-ratings')">
-          <span class="material-symbols-outlined" style="font-size:20px;">star_rate</span>Submit Ratings
-        </div>
-        <div class="nav-item" onclick="navigate('performance')">
-          <span class="material-symbols-outlined" style="font-size:20px;">insights</span>Performance
-        </div>
-      </div>
     </div>
 
     <!-- User info at bottom -->
@@ -796,25 +771,25 @@ function doLogout() {
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
                 <div style="grid-column:1/-1;">
                   <label class="label">Cohort Name</label>
-                  <input class="input" value="Motor Q2 2026 — Standard" type="text"/>
+                  <input id="cohort-name" class="input" value="Motor Q2 2026 — Standard" type="text"/>
                 </div>
                 <div>
                   <label class="label">Function</label>
-                  <select class="input">
+                  <select id="cohort-function" class="input">
                     <option>Motor</option><option>Health</option><option>Life</option><option>CL</option><option>Retail</option>
                   </select>
                 </div>
                 <div>
                   <label class="label">Start Date</label>
-                  <input class="input" type="date" value="2026-04-01"/>
+                  <input id="cohort-start-date" class="input" type="date" value="2026-04-01"/>
                 </div>
                 <div>
                   <label class="label">End Date (optional)</label>
-                  <input class="input" type="date" value="2026-06-30"/>
+                  <input id="cohort-end-date" class="input" type="date" value="2026-06-30"/>
                 </div>
                 <div>
                   <label class="label">Status</label>
-                  <select class="input"><option>Active (immediate)</option><option>Future-dated (auto-activates)</option></select>
+                  <select id="cohort-status" class="input"><option>Active (immediate)</option><option>Future-dated (auto-activates)</option></select>
                 </div>
               </div>
               <div style="margin-top:8px;padding:12px;background:#dae2ff;border-radius:10px;font-size:13px;color:#00296d;">
@@ -2197,45 +2172,9 @@ function doLogout() {
 </div>
 </script>
 
-<!-- Inject extra nav items -->
+<!-- Patch employee table rows to be clickable -->
 <script>
 window.addEventListener('DOMContentLoaded', () => {
-  // Add extra nav items to admin nav
-  const adminNav = document.getElementById('admin-nav');
-  if (!adminNav) return;
-  const extraNav = document.createElement('div');
-  extraNav.innerHTML = `
-    <div class="nav-section" style="margin-top:12px;">Configuration</div>
-    <div class="nav-item" onclick="navigate2('insurer-master')">
-      <span class="material-symbols-outlined" style="font-size:20px;">business</span>Insurer Master
-    </div>
-    <div class="nav-item" onclick="navigate2('special-deal-rules')">
-      <span class="material-symbols-outlined" style="font-size:20px;">deal</span>Special Deal Rules
-    </div>
-    <div class="nav-item" onclick="navigate2('derivation-rules')">
-      <span class="material-symbols-outlined" style="font-size:20px;">rule</span>Derivation Rules
-    </div>
-    <div class="nav-item" onclick="navigate2('projection-config')">
-      <span class="material-symbols-outlined" style="font-size:20px;">settings</span>Projection Config
-    </div>
-    <div class="nav-section" style="margin-top:12px;">Analytics</div>
-    <div class="nav-item" onclick="navigate2('leaderboard')">
-      <span class="material-symbols-outlined" style="font-size:20px;">leaderboard</span>Leaderboard
-    </div>
-    <div class="nav-item" onclick="navigate2('set-weights')">
-      <span class="material-symbols-outlined" style="font-size:20px;">balance</span>Weight Editor
-    </div>
-    <div class="nav-item" onclick="navigate2('goal-seek')">
-      <span class="material-symbols-outlined" style="font-size:20px;">target</span>Goal Seek (M4)
-    </div>
-    <div class="nav-item" onclick="navigate2('period-management')">
-      <span class="material-symbols-outlined" style="font-size:20px;">calendar_month</span>Period Management
-    </div>
-  `;
-  // Insert before the sidebar user section
-  adminNav.appendChild(extraNav);
-
-  // Patch employee table rows to be clickable
   setTimeout(() => {
     const rows = document.querySelectorAll('#emp-table-body tr');
     rows.forEach(r => {
@@ -2244,47 +2183,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }, 500);
 });
-
-function navigate2(screen) {
-  // Deactivate all screens including new ones
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  const el = document.getElementById('screen-' + screen);
-  if (el) el.classList.add('active');
-
-  // Update nav highlight
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (event && event.currentTarget) event.currentTarget.classList.add('active');
-
-  const titles = {
-    'insurer-master': ['Insurer Master', 'TMS / Config / Insurer Master'],
-    'special-deal-rules': ['Special Deal Rules', 'TMS / Config / Special Deals'],
-    'derivation-rules': ['Derivation Rules (D7)', 'TMS / Config / Derivation Rules'],
-    'projection-config': ['Projection Config', 'TMS / Module 3 / Config'],
-    'leaderboard': ['Leaderboard', 'TMS / Analytics / Leaderboard'],
-    'set-weights': ['Weight Editor', 'TMS / Module 1 / Weights'],
-    'goal-seek': ['Goal Seek', 'TMS / Module 4 / Goal Seek'],
-    'period-management': ['Period Management', 'TMS / System / Periods'],
-  };
-  if (titles[screen]) {
-    document.getElementById('page-title').textContent = titles[screen][0];
-    document.getElementById('page-breadcrumb').textContent = titles[screen][1];
-  }
-}
-
-// Override navigate to also handle new screens
-const _origNavigate = window.navigate;
-window.navigate = function(screen) {
-  const newScreens = ['insurer-master','special-deal-rules','derivation-rules','projection-config','leaderboard','set-weights','goal-seek','period-management'];
-  if (newScreens.includes(screen)) {
-    navigate2(screen);
-  } else {
-    _origNavigate && _origNavigate(screen);
-    // fallback
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    const el = document.getElementById('screen-' + screen);
-    if (el) el.classList.add('active');
-  }
-};
 </script>
 
 <!-- RM App additional: Goal Seek screen -->
@@ -2617,416 +2515,19 @@ window.navigate = function(screen) {
 <!-- ═══════════════════════════════════════════════════════════ -->
 <script>
 window.addEventListener('DOMContentLoaded', () => {
-  // Inject all final expansion screens
-  const container = document.querySelector('#main-content > div[style*="padding"]');
-  if (container) {
-    container.insertAdjacentHTML('beforeend', finalExpansionHTML());
-  }
-
-  // Inject expanded RM screens into phone
-  const phone = document.querySelector('.phone-frame > div');
-  if (phone) {
-    const nav = phone.querySelector('nav');
-    phone.insertBefore(buildRMLeaderboard(), nav);
-    phone.insertBefore(buildRMNotifications(), nav);
-  }
-
   // Fix navigate to handle all final screens
-  patchNavigateFinal();
+  if (typeof patchNavigateFinal === 'function') {
+    patchNavigateFinal();
+  }
 });
 
-function finalExpansionHTML() {
-  return `
-
-<!-- ─── ENHANCED RULE EDITOR (Accordion Style) ──────────────── -->
-<div id="screen-rule-editor" class="screen">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-    <button class="btn-ghost" onclick="navigate('target-plans')"><span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span> Back</button>
-    <div style="flex:1;">
-      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 2px;">Target Plan Editor — TP-2026Q2-001</h3>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <span style="background:#f2f4f6;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;color:#434652;">Motor Q2 2026</span>
-        <span style="background:#f2f4f6;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;color:#434652;">Sub-cohort: 17042026001</span>
-        <span class="badge badge-active">Active</span>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn-ghost" onclick="showNotif('Goal sheet exported as Excel')"><span class="material-symbols-outlined" style="font-size:16px;">download</span> Export</button>
-      <button class="btn-primary" onclick="showNotif('Plan is already ACTIVE')"><span class="material-symbols-outlined" style="font-size:16px;">check_circle</span> Activate</button>
-    </div>
-  </div>
-  <!-- Weight summary footer bar -->
-  <div style="background:#00296d;border-radius:12px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-    <div style="display:flex;gap:20px;">
-      ${[['APE_TOTAL','40%'],['PARTNERS_RECRUITED','25%'],['PARTNERS_ACTIVATED','25%'],['COMPLIANCE_RATING','10%']].map(([k,w])=>`
-      <div style="text-align:center;">
-        <div style="font-size:10px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.05em;">${k}</div>
-        <div style="font-size:18px;font-weight:800;color:white;font-family:Manrope;">${w}</div>
-      </div>`).join('<div style="width:1px;background:rgba(255,255,255,0.2);"></div>')}
-    </div>
-    <div style="text-align:right;">
-      <div style="font-size:11px;color:rgba(255,255,255,0.7);">Total Weight</div>
-      <div style="font-size:24px;font-weight:800;color:#adf1ca;font-family:Manrope;">100% ✓</div>
-    </div>
-  </div>
-
-  <!-- KPI Accordion -->
-  <div style="display:flex;flex-direction:column;gap:10px;">
-    ${[
-      {code:'APE_TOTAL',name:'Annual Premium Equivalent',icon:'payments',target:'₹1,20,000',w:'40%',band:'BRD-A',
-       gates:[{n:'Exclude Online',d:'booking_mode ≠ Online',scope:'ENTITY'},
-              {n:'Min APE ≥ ₹50,000',d:'KPI-scope gate',scope:'KPI'}],
-       caps:[{n:'Special Deal Cap',d:'special_deal_ape ≤ 20% of target (AGGREGATE)'},
-             {n:'PSU Cap',d:'psu_ape ≤ ₹50,000 (AGGREGATE)'}],
-       boosters:[{n:'Strategic PVT ×1.1',d:'if gate [Min APE] passes'}]},
-      {code:'PARTNERS_RECRUITED',name:'Partners Recruited',icon:'person_add',target:'10',w:'25%',band:'BRD-A',
-       gates:[{n:'Partner Certified',d:'certification_status = CERTIFIED',scope:'ENTITY'}],
-       caps:[],boosters:[{n:'New Zone ×1.05',d:'if partner.zone = NEW'}]},
-      {code:'PARTNERS_ACTIVATED',name:'Partners Activated',icon:'handshake',target:'50',w:'25%',band:'BRD-A',
-       gates:[{n:'TPB Threshold',d:'lifetime_ape ≥ ₹50,000 OR (ape_3m ≥ ₹10,000 AND policies_3m ≥ 1)',scope:'KPI'}],
-       caps:[],boosters:[]},
-      {code:'COMPLIANCE_RATING',name:'Manager Compliance Rating',icon:'star_rate',target:'5.0',w:'10%',band:'BRD-B',
-       gates:[],caps:[],
-       boosters:[]}
-    ].map((kpi,i) => `
-    <div style="border-radius:14px;overflow:hidden;border:1px solid #e7e8eb;" id="accord-${kpi.code}">
-      <div style="background:${i===0?'#f8f9fc':'white'};padding:16px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="toggleAccord('${kpi.code}')">
-        <div style="display:flex;align-items:center;gap:14px;">
-          <div style="width:40px;height:40px;background:#dae2ff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-            <span class="material-symbols-outlined" style="color:#2f59b7;font-size:20px;">${kpi.icon}</span>
-          </div>
-          <div>
-            <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#191c1e;">${kpi.name}</div>
-            <div style="display:flex;gap:12px;margin-top:4px;">
-              <span style="font-size:12px;color:#747783;">Target: <strong>${kpi.target}</strong></span>
-              <span style="font-size:12px;color:#747783;">Weight: <strong style="color:#00296d;">${kpi.w}</strong></span>
-              <span style="font-size:12px;color:#747783;">Band: <strong>${kpi.band}</strong></span>
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="display:flex;gap:8px;">
-            ${kpi.gates.length ? `<span style="background:#fff3e0;color:#e65100;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;">${kpi.gates.length} Gate${kpi.gates.length>1?'s':''}</span>` : ''}
-            ${kpi.caps.length ? `<span style="background:#dae2ff;color:#00296d;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;">${kpi.caps.length} Cap${kpi.caps.length>1?'s':''}</span>` : ''}
-            ${kpi.boosters.length ? `<span style="background:#adf1ca;color:#003521;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;">${kpi.boosters.length} Booster${kpi.boosters.length>1?'s':''}</span>` : ''}
-          </div>
-          <span class="material-symbols-outlined" id="accord-arrow-${kpi.code}" style="color:#747783;font-size:22px;transition:transform 0.2s;${i===0?'transform:rotate(180deg)':''}">${i===0?'keyboard_arrow_up':'keyboard_arrow_down'}</span>
-        </div>
-      </div>
-      <div id="accord-body-${kpi.code}" style="display:${i===0?'block':'none'};padding:0 20px 20px;background:white;border-top:1px solid #f2f4f6;">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px;">
-          <!-- Gates -->
-          <div>
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#e65100;margin-bottom:10px;display:flex;align-items:center;gap:4px;">
-              <span style="width:6px;height:6px;background:#e65100;border-radius:50%;display:inline-block;"></span> Gates
-            </div>
-            ${kpi.gates.map(g=>`
-            <div class="rule-row">
-              <span class="material-symbols-outlined" style="font-size:16px;color:#e65100;">block</span>
-              <div style="flex:1;">
-                <div style="font-size:12px;font-weight:700;">${g.n}</div>
-                <div style="font-size:11px;color:#747783;">${g.d}</div>
-                <span style="font-size:10px;background:${g.scope==='KPI'?'#fff3e0':'#ffdad6'};color:${g.scope==='KPI'?'#e65100':'#93000a'};padding:1px 6px;border-radius:10px;">${g.scope}-scope</span>
-              </div>
-              <button class="btn-ghost" style="padding:4px;" onclick="showNotif('Gate deleted')">✕</button>
-            </div>`).join('') || '<div style="font-size:12px;color:#747783;padding:8px;">No gates configured</div>'}
-            <button class="btn-ghost" style="font-size:12px;width:100%;justify-content:center;margin-top:4px;border:1px dashed #c4c6d4;border-radius:8px;" onclick="showAddRuleModal('gate','${kpi.code}')">+ Add Gate</button>
-          </div>
-          <!-- Caps -->
-          <div>
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#2f59b7;margin-bottom:10px;display:flex;align-items:center;gap:4px;">
-              <span style="width:6px;height:6px;background:#2f59b7;border-radius:50%;display:inline-block;"></span> Caps (D9)
-            </div>
-            ${kpi.caps.map(c=>`
-            <div class="rule-row">
-              <span class="material-symbols-outlined" style="font-size:16px;color:#2f59b7;">compress</span>
-              <div style="flex:1;">
-                <div style="font-size:12px;font-weight:700;">${c.n}</div>
-                <div style="font-size:11px;color:#747783;">${c.d}</div>
-              </div>
-              <button class="btn-ghost" style="padding:4px;" onclick="showNotif('Cap deleted')">✕</button>
-            </div>`).join('') || '<div style="font-size:12px;color:#747783;padding:8px;">No caps configured</div>'}
-            <button class="btn-ghost" style="font-size:12px;width:100%;justify-content:center;margin-top:4px;border:1px dashed #c4c6d4;border-radius:8px;" onclick="showAddRuleModal('cap','${kpi.code}')">+ Add Cap</button>
-          </div>
-          <!-- Boosters -->
-          <div>
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#003521;margin-bottom:10px;display:flex;align-items:center;gap:4px;">
-              <span style="width:6px;height:6px;background:#003521;border-radius:50%;display:inline-block;"></span> Boosters
-            </div>
-            ${kpi.boosters.map(b=>`
-            <div class="rule-row">
-              <span class="material-symbols-outlined" style="font-size:16px;color:#003521;">rocket_launch</span>
-              <div style="flex:1;">
-                <div style="font-size:12px;font-weight:700;">${b.n}</div>
-                <div style="font-size:11px;color:#747783;">${b.d}</div>
-              </div>
-              <button class="btn-ghost" style="padding:4px;" onclick="showNotif('Booster deleted')">✕</button>
-            </div>`).join('') || '<div style="font-size:12px;color:#747783;padding:8px;">No boosters configured</div>'}
-            <button class="btn-ghost" style="font-size:12px;width:100%;justify-content:center;margin-top:4px;border:1px dashed #c4c6d4;border-radius:8px;" onclick="showAddRuleModal('booster','${kpi.code}')">+ Add Booster</button>
-          </div>
-        </div>
-        <!-- Scoring band for this KPI -->
-        <div style="margin-top:16px;padding:14px;background:#f8f9fc;border-radius:12px;border:1px solid #e7e8eb;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#747783;">Scoring Band (D1 Resolution)</div>
-            <select class="input" style="width:200px;padding:5px 10px;font-size:12px;" onchange="showNotif('Band template updated for ${kpi.code}')">
-              <option>${kpi.band}</option>
-              <option>BRD-${kpi.band==='BRD-A'?'B':'A'}</option>
-              <option>Custom per-KPI</option>
-            </select>
-          </div>
-          <div style="display:flex;gap:3px;">
-            ${[[4,'0–50%','#ffdad6','#93000a'],[5,'50–70%','#fff3e0','#e65100'],[6,'70–80%','#fff8e1','#f57f17'],[7,'80–90%','#f1f8e9','#33691e'],[8,'90–100%','#e8f5e9','#1b5e20'],[9,'100–120%','#adf1ca','#003521'],[10,'120%+','#00296d','white']].map(b=>`
-            <div style="flex:1;text-align:center;padding:8px 2px;background:${b[2]};border-radius:6px;">
-              <div style="font-weight:800;font-size:13px;color:${b[3]};">${b[0]}</div>
-              <div style="font-size:9px;color:${b[3]};opacity:0.8;margin-top:2px;">${b[1]}</div>
-            </div>`).join('')}
-          </div>
-        </div>
-      </div>
-    </div>`).join('')}
-  </div>
-</div>
-
-<!-- ─── ADD RULE MODAL ────────────────────────────────────────── -->
-<div id="add-rule-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:center;justify-content:center;">
-  <div class="card" style="width:520px;padding:32px;position:relative;">
-    <button onclick="closeAddRuleModal()" style="position:absolute;top:16px;right:16px;border:none;background:none;cursor:pointer;font-size:20px;color:#747783;">✕</button>
-    <h3 id="rule-modal-title" style="font-family:Manrope;font-size:18px;font-weight:800;color:#00296d;margin:0 0 20px;">Add Gate</h3>
-    <div id="rule-modal-body">
-      <div style="margin-bottom:14px;">
-        <label class="label">Rule Name</label>
-        <input class="input" id="rule-name" placeholder="e.g. Exclude Online Channel"/>
-      </div>
-      <div style="margin-bottom:14px;">
-        <label class="label">Scope</label>
-        <select class="input" id="rule-scope">
-          <option value="ENTITY">ENTITY — row-level filter</option>
-          <option value="KPI">KPI — aggregate threshold</option>
-        </select>
-      </div>
-      <div style="margin-bottom:14px;">
-        <label class="label">Entity Field / Component</label>
-        <select class="input">
-          <option>booking_mode</option>
-          <option>business_type</option>
-          <option>insurer_category</option>
-          <option>is_special_deal</option>
-          <option>vehicle_sub_class</option>
-          <option>earned_ape (aggregate)</option>
-        </select>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-        <div>
-          <label class="label">Operator</label>
-          <select class="input">
-            <option>= (equals)</option>
-            <option>≠ (not equals)</option>
-            <option>≥ (gte)</option>
-            <option>≤ (lte)</option>
-            <option>IN (list)</option>
-          </select>
-        </div>
-        <div>
-          <label class="label">Threshold Value</label>
-          <input class="input" placeholder="e.g. Online, 50000"/>
-        </div>
-      </div>
-    </div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
-      <button class="btn-secondary" onclick="closeAddRuleModal()">Cancel</button>
-      <button class="btn-primary" onclick="saveRule()">
-        <span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Rule
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- ─── ENHANCED MANAGER RATING SCREEN ────────────────────────── -->
-<div id="screen-manager-ratings" class="screen">
-  <!-- MANAGER VIEW: Submit ratings for direct reports -->
-  <div id="manager-view">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-      <div>
-        <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Submit Team Ratings — Apr 2026</h3>
-        <div style="font-size:13px;color:#747783;">Rate your direct reports. Ratings submitted for approval.</div>
-      </div>
-      <button class="btn-primary" onclick="submitAllRatings()">
-        <span class="material-symbols-outlined" style="font-size:16px;">send</span> Submit All
-      </button>
-    </div>
-    <div class="card" style="overflow:hidden;">
-      <table id="manager-ratings-table">
-        <thead><tr><th>RM Name</th><th>Code</th><th>Zone</th><th>Rating (1-10)</th><th>Comments</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>Ankur Sharma</td><td>EMP-10042</td><td>North</td><td><input type="number" min="1" max="10" class="input" style="width:60px;"/></td><td><input class="input" placeholder="Feedback..."/></td><td><span class="badge badge-draft">Draft</span></td></tr>
-          <tr><td>Priya Menon</td><td>EMP-10091</td><td>South</td><td><input type="number" min="1" max="10" class="input" style="width:60px;"/></td><td><input class="input" placeholder="Feedback..."/></td><td><span class="badge badge-draft">Draft</span></td></tr>
-          <tr><td>Sneha Patel</td><td>EMP-10201</td><td>East</td><td><input type="number" min="1" max="10" class="input" style="width:60px;"/></td><td><input class="input" placeholder="Feedback..."/></td><td><span class="badge badge-draft">Draft</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- BU_ADMIN / SUPER_ADMIN VIEW: Review & approve submitted ratings -->
-  <div id="review-view" style="display:none;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-      <div>
-        <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Manager Ratings — Review & Approve</h3>
-        <div style="font-size:13px;color:#747783;">12 managers, 87 of 120 RMs rated. Pending: 8</div>
-      </div>
-      <button class="btn-ghost" id="export-ratings-btn" style="display:none;" onclick="showNotif('Ratings exported to Excel')">
-        <span class="material-symbols-outlined" style="font-size:16px;">download</span> Export
-      </button>
-    </div>
-    <div class="card" style="overflow:hidden;">
-      <table>
-        <thead><tr><th>Manager Name</th><th>Team Size</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody>
-          <tr><td>Rajesh Kumar</td><td>8</td><td>7 / 8</td><td><span class="badge badge-pending">In Review</span></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRatingsDrawer('Rajesh Kumar')">Review</button></td></tr>
-          <tr><td>Priya Desai</td><td>6</td><td>6 / 6</td><td><span class="badge badge-active">Complete</span></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRatingsDrawer('Priya Desai')">Review</button></td></tr>
-          <tr><td>Mohammed Khan</td><td>5</td><td>3 / 5</td><td><span class="badge badge-draft">Pending</span></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRatingsDrawer('Mohammed Khan')">Review</button></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<!-- ─── EDIT SCORING BAND MODAL (standalone screen) ──────────── -->
-<div id="screen-projection-config" class="screen">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-    <div>
-      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Projection Configuration</h3>
-      <div style="font-size:13px;color:#747783;">Table-driven config — method routing, weights and clamps. Not hardcoded.</div>
-    </div>
-    <button class="btn-primary" onclick="showNotif('Config saved — will apply from next projection run')">
-      <span class="material-symbols-outlined" style="font-size:16px;">save</span> Save Config
-    </button>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
-    <div class="card" style="padding:24px;">
-      <h4 style="font-family:Manrope;font-size:14px;font-weight:700;color:#191c1e;margin:0 0 16px;">Recency Weighting Formula</h4>
-      <div style="background:#0d1117;border-radius:10px;padding:16px;font-family:monospace;font-size:12px;color:#b2c5ff;">
-        <div style="color:#adf1ca;">Weight = 1.0 + 0.1 × offset</div>
-        <div style="margin-top:4px;color:#747783;">// offset: 0=oldest, N-1=most recent</div>
-        <div style="margin-top:4px;color:#b2c5ff;">// Example (6M): 1.0, 1.1, 1.2, 1.3, 1.4, 1.5</div>
-        <div style="margin-top:8px;color:#FFD54F;">weighted_avg = Σ(daily_run_rate × weight) / Σ(weight)</div>
-      </div>
-      <div style="margin-top:14px;display:flex;gap:8px;">
-        <div style="flex:1;text-align:center;padding:8px;background:#f8f9fc;border-radius:8px;">
-          <div style="font-size:10px;color:#747783;margin-bottom:4px;">Oct</div>
-          <div style="font-size:14px;font-weight:700;color:#00296d;">×1.0</div>
-        </div>
-        <div style="flex:1;text-align:center;padding:8px;background:#f2f4f6;border-radius:8px;">
-          <div style="font-size:10px;color:#747783;margin-bottom:4px;">Nov</div>
-          <div style="font-size:14px;font-weight:700;color:#00296d;">×1.1</div>
-        </div>
-        <div style="flex:1;text-align:center;padding:8px;background:#eceef0;border-radius:8px;">
-          <div style="font-size:10px;color:#747783;margin-bottom:4px;">Dec</div>
-          <div style="font-size:14px;font-weight:700;color:#00296d;">×1.2</div>
-        </div>
-        <div style="flex:1;text-align:center;padding:8px;background:#dae2ff;border-radius:8px;">
-          <div style="font-size:10px;color:#747783;margin-bottom:4px;">Jan</div>
-          <div style="font-size:14px;font-weight:700;color:#2f59b7;">×1.3</div>
-        </div>
-        <div style="flex:1;text-align:center;padding:8px;background:#b2c5ff;border-radius:8px;">
-          <div style="font-size:10px;color:#747783;margin-bottom:4px;">Feb</div>
-          <div style="font-size:14px;font-weight:700;color:#00296d;">×1.4</div>
-        </div>
-        <div style="flex:1;text-align:center;padding:8px;background:#00296d;border-radius:8px;">
-          <div style="font-size:10px;color:rgba(255,255,255,0.7);margin-bottom:4px;">Mar</div>
-          <div style="font-size:14px;font-weight:700;color:white;">×1.5</div>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="padding:24px;">
-      <h4 style="font-family:Manrope;font-size:14px;font-weight:700;color:#191c1e;margin:0 0 16px;">Anomaly Dampening Rules</h4>
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
-        <div style="padding:12px;background:#fff3e0;border-radius:10px;border-left:3px solid #e65100;">
-          <div style="font-weight:700;color:#e65100;margin-bottom:2px;">MTD &gt; 2σ above mean (spike)</div>
-          <div style="color:#434652;">Projection × 0.70 (dampen down)</div>
-          <div style="font-size:11px;color:#747783;margin-top:4px;">&lt;3 months history → use cohort benchmark instead</div>
-        </div>
-        <div style="padding:12px;background:#dae2ff;border-radius:10px;border-left:3px solid #2f59b7;">
-          <div style="font-weight:700;color:#00296d;margin-bottom:2px;">MTD &gt; 2σ below mean (dip)</div>
-          <div style="color:#434652;">Projection × 1.30 (dampen up — revert to mean)</div>
-        </div>
-        <div style="padding:12px;background:#f8f9fc;border-radius:10px;border-left:3px solid #c4c6d4;">
-          <div style="font-weight:700;color:#434652;margin-bottom:2px;">M12+ — suppress until Day 5</div>
-          <div style="color:#747783;">Show "Gathering data…" before day 5 of month</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- Editable config table -->
-  <div class="card" style="padding:24px;">
-    <h4 style="font-family:Manrope;font-size:14px;font-weight:700;color:#191c1e;margin:0 0 16px;">Method Routing Rules (editable)</h4>
-    <table>
-      <thead><tr><th>KPI Family</th><th>Tenurity Min</th><th>Tenurity Max</th><th>Method</th><th>Own Weight</th><th>Cohort Weight</th><th>Clamp</th><th>Learning</th><th></th></tr></thead>
-      <tbody>
-        ${[
-          ['APE',0,3,'COHORT_ONLY',0,1.00,0.30,0.80],
-          ['APE',3,6,'BLENDED_30_70',0.30,0.70,0.30,1.00],
-          ['APE',6,10,'BLENDED_60_40',0.60,0.40,0.30,1.00],
-          ['APE',10,'∞','OWN_PATTERN',1.00,0,0.30,1.00],
-          ['RECRUITMENT',0,2,'COHORT_PIPELINE',0,1.00,0.40,0.75],
-          ['ACTIVATION',0,2,'COHORT_BASE',0,1.00,0.35,0.75],
-        ].map(r=>`
-        <tr>
-          <td><span style="background:#dae2ff;color:#00296d;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;">${r[0]}</span></td>
-          <td><input class="input" type="number" value="${r[1]}" style="padding:5px 8px;width:60px;font-size:12px;"/></td>
-          <td><input class="input" type="text" value="${r[2]}" style="padding:5px 8px;width:60px;font-size:12px;"/></td>
-          <td><input class="input" type="text" value="${r[3]}" style="padding:5px 8px;font-size:11px;font-weight:700;"/></td>
-          <td><input class="input" type="number" step="0.1" value="${r[4]}" style="padding:5px 8px;width:65px;font-size:12px;"/></td>
-          <td><input class="input" type="number" step="0.1" value="${r[5]}" style="padding:5px 8px;width:65px;font-size:12px;"/></td>
-          <td><input class="input" type="number" step="0.05" value="${r[6]}" style="padding:5px 8px;width:65px;font-size:12px;"/></td>
-          <td><input class="input" type="number" step="0.05" value="${r[7]}" style="padding:5px 8px;width:65px;font-size:12px;"/></td>
-          <td><button class="btn-ghost" style="padding:5px;color:#93000a;" onclick="showNotif('Row removed — click Save to persist')">✕</button></td>
-        </tr>`).join('')}
-      </tbody>
-    </table>
-    <button class="btn-ghost" style="margin-top:12px;font-size:12px;" onclick="showNotif('New row added')">+ Add Row</button>
-  </div>
-</div>
-
-<!-- ─── INSURER MASTER ENRICHED ────────────────────────────────── -->
-<div id="screen-insurer-master" class="screen">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-    <div>
-      <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Insurer Master</h3>
-      <div style="font-size:13px;color:#747783;">28 insurers across 3 categories. Admin can modify category assignments.</div>
-    </div>
-    <div style="display:flex;gap:10px;">
-      <button class="btn-secondary" onclick="showNotif('Insurer added')">+ Add Insurer</button>
-      <button class="btn-ghost" onclick="showNotif('Template downloaded')"><span class="material-symbols-outlined" style="font-size:16px;">download</span> Export</button>
-    </div>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
-    ${[
-      {cat:'STRATEGIC_PVT',label:'Strategic Private',color:'#003521',bg:'#adf1ca',insurers:['HDFC Ergo','Bajaj Allianz','ICICI Lombard','Niva Bupa','Star Health','Care Health','Aditya Birla','Future Generali','Digit Insurance','New India (PVT)','Go Digit']},
-      {cat:'NON_STRATEGIC_PVT',label:'Non-Strategic Private',color:'#00296d',bg:'#dae2ff',insurers:['Liberty General','Kotak Mahindra','Reliance General','Edelweiss','Raheja QBE','Royal Sundaram','SBI General','Shriram General','Universal Sompo']},
-      {cat:'PSU',label:'Public Sector (PSU)',color:'#e65100',bg:'#fff3e0',insurers:['New India Assurance','Oriental Insurance','United India','National Insurance','IFFCO Tokio','Agriculture Insurance','Export Credit']},
-    ].map(c=>`
-    <div class="card" style="padding:20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <div>
-          <div style="font-family:Manrope;font-size:14px;font-weight:700;color:${c.color};">${c.label}</div>
-          <div style="font-size:11px;color:#747783;">${c.insurers.length} insurers</div>
-        </div>
-        <span style="background:${c.bg};color:${c.color};padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;">${c.cat}</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;">
-        ${c.insurers.map(ins=>`
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f8f9fc;border-radius:8px;">
-          <span style="font-size:12px;font-weight:500;color:#191c1e;">${ins}</span>
-          <button class="btn-ghost" style="font-size:10px;padding:3px 8px;" onclick="openEditModal(ins)">Edit</button>
-        </div>`).join('')}
-      </div>
-    </div>`).join('')}
-  </div>
-</div>
-
-`;
+if (document.readyState !== 'loading') {
+  if (typeof patchNavigateFinal === 'function') {
+    patchNavigateFinal();
+  }
 }
+
+function finalExpansionHTML() {
 
 // ─── RM Leaderboard Screen ────────────────────────────────────────
 function buildRMLeaderboard() {
@@ -3350,7 +2851,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- ═══════════════════════════════════════════════════════════════ -->
 
 <!-- Vehicle Classes (Appendix B) -->
-<div id="screen-vehicle-classes" class="screen" style="display:none;">
+<div id="screen-vehicle-classes" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Vehicle Class Lookup — Appendix B</h3>
@@ -3381,7 +2882,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <!-- Partner Pipeline (Appendix B) -->
-<div id="screen-user-management" class="screen" style="display:none;">
+<div id="screen-user-management" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">User Management</h3>
@@ -4329,7 +3830,7 @@ function saveNewUser() {
 </div>
 
 <!-- ── MODULE 6: PEER COMPARISON SCREEN ─────────────────────────── -->
-<div id="screen-rm-view" class="screen" style="display:none;">
+<div id="screen-rm-view" class="screen">
   <div style="margin-bottom:24px;">
     <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Employee View — RM App Preview</h3>
     <div style="font-size:13px;color:#747783;">Search any RM by ID or code to see exactly what they see on their mobile app. Eliminates screenshot requests.</div>
@@ -4794,24 +4295,6 @@ function addNewNavItems() {
   var adminNav = document.getElementById('admin-nav');
   if (!adminNav) return;
 
-  // Add Module 6 + Employee View to System section
-  var systemSection = null;
-  adminNav.querySelectorAll('.nav-section').forEach(function(s){
-    if (s.textContent.includes('System')) systemSection = s;
-  });
-  if (systemSection) {
-    var mod6 = document.createElement('div');
-    mod6.className = 'nav-item';
-    mod6.innerHTML = '<span class="material-symbols-outlined" style="font-size:20px;">groups</span>Peer Comparison';
-    mod6.onclick = function(){window.navigate('peer-comparison');};
-    systemSection.after(mod6);
-
-    var rmView = document.createElement('div');
-    rmView.className = 'nav-item';
-    rmView.innerHTML = '<span class="material-symbols-outlined" style="font-size:20px;">phone_android</span>Employee View';
-    rmView.onclick = function(){window.navigate('rm-view');};
-    mod6.after(rmView);
-  }
 
   // Patch "Upload Excel" button in employees screen
   var empBtns = document.querySelectorAll('#screen-employees button');
@@ -5704,7 +5187,7 @@ if (document.readyState === 'loading') {
 <!-- ═══════════════════════════════════════════════════════════════ -->
 
 <!-- ─── A15: CALC IDENTIFICATION FAILURES ────────────────────── -->
-<div id="screen-calc-failures" class="screen" style="display:none;">
+<div id="screen-calc-failures" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Calc Identification Failures — A15</h3>
@@ -5842,7 +5325,7 @@ if (document.readyState === 'loading') {
 </div>
 
 <!-- ─── MODULE 2: PERFORMANCE VIEW (COMPLETE) ────────────────── -->
-<div id="screen-performance" class="screen" style="display:none;">
+<div id="screen-performance" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Performance View — Module 2</h3>
@@ -5893,7 +5376,7 @@ if (document.readyState === 'loading') {
 </div>
 
 <!-- ─── MODULE 3: PROJECTIONS (COMPLETE) ─────────────────────── -->
-<div id="screen-projections" class="screen" style="display:none;">
+<div id="screen-projections" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Projections — Module 3</h3>
@@ -6048,7 +5531,7 @@ if (document.readyState === 'loading') {
 </div>
 
 <!-- ─── MODULE 4: GOAL SEEK (COMPLETE — BOTH MODES) ──────────── -->
-<div id="screen-goal-seek" class="screen" style="display:none;">
+<div id="screen-goal-seek" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Goal Seek — Module 4</h3>
@@ -6155,7 +5638,7 @@ if (document.readyState === 'loading') {
 </div>
 
 <!-- ─── MODULE 5: PEER COMPARISON (COMPLETE) ─────────────────── -->
-<div id="screen-peer-comparison" class="screen" style="display:none;">
+<div id="screen-peer-comparison" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
     <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0;">Peer Comparison — Apr 2026</h3>
   </div>
@@ -6317,7 +5800,7 @@ if (document.readyState === 'loading') {
 </div>
 
 <!-- ─── T2A NAVIGATOR FULL SCREEN (STATIC) ────────────────────── -->
-<div id="screen-t2a-navigator" class="screen" style="display:none;">
+<div id="screen-t2a-navigator" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
     <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0;">T2A Navigator — Apr 2026</h3>
   </div>
@@ -7089,7 +6572,7 @@ window.runCalcEngine = function() { navigate('calc-engine'); };
 <!-- TARGET FLOATING PANEL — Module 1 Distribution UI (NEW SCREEN)    -->
 <!-- Distributes cohort targets to individual RMs per D10 proration   -->
 <!-- ════════════════════════════════════════════════════════════════ -->
-<div id="screen-target-floating" class="screen" style="display:none;">
+<div id="screen-target-floating" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
     <div>
       <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Target Floating Panel</h3>
@@ -7181,7 +6664,10 @@ window.runCalcEngine = function() { navigate('calc-engine'); };
   <div style="background:#f0f4ff;border:1px solid #b2c5ff;border-radius:12px;padding:14px 16px;margin-top:20px;font-size:12px;color:#00296d;">
     <strong>How it works:</strong> Base targets are adjusted per D10 proration rule: employees hired mid-month receive pro-rated targets based on days active / 30. Clicking "Distribute All" sends individual goal sheets to RMs and updates their "My Targets" app view immediately.
   </div>
-</div>
+</div>\n`;
+  return html;
+}
+</script>
 
 <script>
 window.loadTargetFloating = function() {
@@ -7484,8 +6970,40 @@ function wizardNext(step) {
 }
 
 function createCohortDone() {
+  var name = document.getElementById('cohort-name').value || 'Unnamed';
+  var func = document.getElementById('cohort-function').value || 'Motor';
+  var startDate = document.getElementById('cohort-start-date').value || '2026-04-01';
+  var endDate = document.getElementById('cohort-end-date').value || '2026-06-30';
+  var status = document.getElementById('cohort-status').value || 'Active (immediate)';
+
+  var today = new Date();
+  var dd = String(today.getDate()).padStart(2, '0');
+  var mm = String(today.getMonth() + 1).padStart(2, '0');
+  var yyyy = today.getFullYear();
+  var dateStr = dd + mm + yyyy;
+
+  var tbodies = document.querySelectorAll('#screen-cohorts tbody');
+  var cohortTbody = tbodies[tbodies.length - 1];
+  var existingRows = cohortTbody ? cohortTbody.rows.length : 0;
+  var cohortNo = 'PC-' + dateStr + '-' + String(existingRows + 1).padStart(2, '0');
+
+  if (cohortTbody) {
+    var newRow = document.createElement('tr');
+    var statusBadge = status.includes('Active') ? '<span class="badge badge-active">&#9679; Active</span>' : '<span class="badge badge-pending">&#9679; Future</span>';
+    newRow.innerHTML = '<td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">' + cohortNo + '</code></td>' +
+      '<td><strong>' + name + '</strong></td>' +
+      '<td>' + func + '</td>' +
+      '<td>' + new Date(startDate).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric'}) + '</td>' +
+      '<td>' + new Date(endDate).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric'}) + '</td>' +
+      '<td>' + statusBadge + '</td>' +
+      '<td>8</td>' +
+      '<td><span style="background:#adf1ca;color:#003521;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">Y &#10003; Defined</span></td>' +
+      '<td style="white-space:nowrap;"><button class="btn-ghost" style="font-size:12px;" onclick="showNotif(\'Viewing ' + cohortNo + '\')">View</button><button class="btn-ghost" style="font-size:12px;color:#e65100;" onclick="deactivateCohort(\'' + cohortNo + '\')">Deactivate</button></td>';
+    cohortTbody.insertBefore(newRow, cohortTbody.firstChild);
+  }
+
   closeWizard();
-  showNotif('✓ Cohort PC-17042026-01 created — 8 sub-cohorts saved');
+  showNotif('✓ Cohort ' + cohortNo + ' created — 8 sub-cohorts saved');
 }
 
 // ── Target plans filter ──────────────────────────────────────────────
