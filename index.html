@@ -2543,6 +2543,32 @@ function ctpUpdateSubcohort(parentCohort) {
 }
 
 function runGoalSeekReverse() {
+  var targetScore = parseFloat(document.getElementById('gs-target-score').value) || 90;
+  if (targetScore > 100) { showNotif('Target score cannot exceed 100'); return; }
+
+  // Reverse solve: given target score, solve for required APE
+  // Assuming: final_score = (ape_score * 0.40) + (partners_score * 0.25) + (activated_score * 0.25) + (rating_score * 0.10)
+  // With hypothetical values: partners=10, activated=50, rating=4.0 (80% = 80 score)
+  // We solve for APE_score to hit the target
+
+  var assumedPartnersScore = (10 / 10) * 100; // 100%
+  var assumedActivatedScore = (50 / 50) * 100; // 100%
+  var assumedRatingScore = (4.0 / 5.0) * 100; // 80%
+
+  var otherContribution = (assumedPartnersScore * 0.25) + (assumedActivatedScore * 0.25) + (assumedRatingScore * 0.10);
+  var requiredAPEScore = (targetScore - otherContribution) / 0.40;
+  requiredAPEScore = Math.max(requiredAPEScore, 0);
+
+  var targetAPE = 120000;
+  var requiredAPE = Math.round((requiredAPEScore / 100) * targetAPE);
+  var currentAPE = 104660; // Current actual APE
+  var apeDifference = requiredAPE - currentAPE;
+
+  var panelHTML = '<div style="font-size:12px;color:#adf1ca;margin-bottom:4px;">Required APE to hit score ' + targetScore.toFixed(1) + '</div>' +
+    '<div style="font-size:40px;font-weight:800;font-family:Manrope;color:white;">₹' + requiredAPE.toLocaleString('en-IN') + '</div>' +
+    '<div style="font-size:13px;color:#adf1ca;margin-top:4px;">You need ₹' + Math.abs(apeDifference).toLocaleString('en-IN') + ' ' + (apeDifference > 0 ? 'more' : 'less') + ' APE</div>';
+
+  document.getElementById('gs-reverse-panel').innerHTML = panelHTML;
   document.getElementById('gs-reverse-panel').style.display = 'block';
 }
 
@@ -7212,17 +7238,32 @@ function addDerivRule() {
 
 // ── Goal seek (admin mode) ───────────────────────────────────────────
 function runGoalSeek() {
-  var input  = document.getElementById('gs-target-score') || document.getElementById('gs-input-score');
-  var output = document.getElementById('gs-result') || document.getElementById('gs-output');
-  var score  = input ? parseFloat(input.value) || 80 : 80;
-  var ape    = Math.round(score * 1380);
-  if (output) {
-    output.style.display = 'block';
-    output.innerHTML = '<div style="font-size:13px;font-weight:700;color:#003521;">Required APE: ₹' + ape.toLocaleString('en-IN') + '</div>' +
-      '<div style="font-size:12px;color:#747783;margin-top:4px;">To achieve score ' + score + ' — based on current band thresholds and weights</div>';
-  } else {
-    showNotif('Goal Seek: To achieve score ' + score + ', APE target ≈ ₹' + ape.toLocaleString('en-IN'));
-  }
+  var apeVal = parseFloat(document.getElementById('gs-ape').value) || 120000;
+  var partnersVal = parseFloat(document.getElementById('gs-partners').value) || 10;
+  var activatedVal = parseFloat(document.getElementById('gs-act').value) || 50;
+
+  // Simulate score calculation with hypothetical inputs
+  var weights = {'APE_TOTAL': 0.40, 'PARTNERS_RECRUITED': 0.25, 'PARTNERS_ACTIVATED': 0.25, 'COMPLIANCE_RATING': 0.10};
+  var targetAPE = 120000, targetPartners = 10, targetActivated = 50, targetRating = 5.0;
+
+  var apeScore = Math.min((apeVal / targetAPE) * 100, 100);
+  var partnersScore = Math.min((partnersVal / targetPartners) * 100, 100);
+  var activatedScore = Math.min((activatedVal / targetActivated) * 100, 100);
+  var ratingScore = 80; // Assumed compliance rating
+
+  var finalScore = (apeScore * weights.APE_TOTAL + partnersScore * weights.PARTNERS_RECRUITED +
+                   activatedScore * weights.PARTNERS_ACTIVATED + ratingScore * weights.COMPLIANCE_RATING);
+
+  var bandMap = {0: 'Band 1', 20: 'Band 2', 40: 'Band 3', 60: 'Band 4', 80: 'Band 5', 100: 'Band 6'};
+  var bandLabel = 'Band ' + Math.ceil(finalScore / 20);
+  if (finalScore >= 80) bandLabel = 'Band 6 (Excellent)';
+  else if (finalScore >= 60) bandLabel = 'Band 5 (Very Good)';
+  else if (finalScore >= 40) bandLabel = 'Band 4 (Good)';
+  else if (finalScore >= 20) bandLabel = 'Band 3 (Fair)';
+
+  document.getElementById('gs-result-panel').style.display = 'block';
+  document.getElementById('gs-result').textContent = finalScore.toFixed(1);
+  document.getElementById('gs-result-band').textContent = bandLabel;
 }
 
 // ── Period management ────────────────────────────────────────────────
