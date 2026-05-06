@@ -7039,7 +7039,36 @@ function switchRulesTab(e, tabName) {
 }
 
 function openRuleModal(ruleType, mode) {
-  showNotif((mode === 'add' ? 'Add' : 'Edit') + ' ' + ruleType + ' rule');
+  var modal = document.getElementById('rule-crud-modal');
+  var overlay = document.getElementById('rule-crud-overlay');
+  var header = modal.querySelector('.tms-modal-header span');
+  var body = modal.querySelector('.tms-modal-body');
+  var deleteBtn = modal.querySelector('#rule-delete-btn');
+
+  window.currentRuleType = ruleType;
+  window.currentRuleMode = mode;
+  header.textContent = (mode === 'add' ? 'Add' : 'Edit') + ' ' + ruleType.charAt(0).toUpperCase() + ruleType.slice(1) + ' Rule';
+  deleteBtn.style.display = mode === 'edit' ? 'inline-flex' : 'none';
+
+  // Build form fields based on rule type
+  var fields = '';
+  switch(ruleType) {
+    case 'gate':
+      fields = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;"><div><label class="label">KPI *</label><input class="input" id="rule-kpi" placeholder="e.g., APE"/></div><div><label class="label">Scope *</label><select class="input" id="rule-scope"><option>Company</option><option>Region</option><option>Zone</option></select></div><div><label class="label">Operator *</label><select class="input" id="rule-operator"><option>>=</option><option>></option><option><=</option><option><</option><option>==</option></select></div><div><label class="label">Threshold *</label><input class="input" id="rule-threshold" placeholder="e.g., 100"/></div></div>';
+      break;
+    case 'cap':
+      fields = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;"><div><label class="label">KPI *</label><input class="input" id="rule-kpi" placeholder="e.g., Recruitment"/></div><div><label class="label">Component *</label><input class="input" id="rule-component" placeholder="e.g., Base"/></div><div><label class="label">Cap Type *</label><select class="input" id="rule-cap-type"><option>%</option><option>Absolute</option></select></div><div><label class="label">Cap Value *</label><input class="input" id="rule-value" placeholder="e.g., 10 or 10%"/></div></div>';
+      break;
+    case 'booster':
+      fields = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;"><div><label class="label">KPI *</label><input class="input" id="rule-kpi" placeholder="e.g., TPB"/></div><div><label class="label">Component *</label><input class="input" id="rule-component" placeholder="e.g., Premium"/></div><div><label class="label">Multiplier *</label><input class="input" id="rule-multiplier" placeholder="e.g., 1.2x"/></div><div><label class="label">Gate Dependency</label><input class="input" id="rule-gate" placeholder="e.g., APE >= 100 Cr"/></div></div>';
+      break;
+    case 'band':
+      fields = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;"><div><label class="label">Min %</label><input class="input" id="rule-min" type="number" placeholder="0"/></div><div><label class="label">Max %</label><input class="input" id="rule-max" type="number" placeholder="100"/></div><div><label class="label">Score</label><input class="input" id="rule-score" type="number" placeholder="1-10"/></div></div>';
+      break;
+  }
+  body.innerHTML = fields;
+  modal.style.display = 'flex';
+  overlay.style.display = 'flex';
 }
 
 function saveRules() {
@@ -7348,12 +7377,60 @@ function showRuleModal(ruleType, mode, data) {
 }
 
 function saveRule() {
+  var ruleType = window.currentRuleType;
+  var mode = window.currentRuleMode;
+  var tableId = ruleType + '-rules-table';
+  var table = document.getElementById(tableId);
+  if (!table) return;
+
+  var newRow = document.createElement('tr');
+  var cells = '';
+
+  switch(ruleType) {
+    case 'gate':
+      var kpi = document.getElementById('rule-kpi').value || 'KPI';
+      var scope = document.getElementById('rule-scope').value || 'Scope';
+      var op = document.getElementById('rule-operator').value || '>=';
+      var thresh = document.getElementById('rule-threshold').value || 'Value';
+      cells = '<td>' + kpi + '</td><td>' + scope + '</td><td>' + op + '</td><td>' + thresh + '</td><td><input type="checkbox" checked/></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal(\'gate\',\'edit\')">Edit</button></td>';
+      break;
+    case 'cap':
+      var kpi = document.getElementById('rule-kpi').value || 'KPI';
+      var comp = document.getElementById('rule-component').value || 'Component';
+      var type = document.getElementById('rule-cap-type').value || '%';
+      var val = document.getElementById('rule-value').value || 'Value';
+      cells = '<td>' + kpi + '</td><td>' + comp + '</td><td>' + type + '</td><td>' + val + '</td><td><input type="checkbox" checked/></td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal(\'cap\',\'edit\')">Edit</button></td>';
+      break;
+    case 'booster':
+      var kpi = document.getElementById('rule-kpi').value || 'KPI';
+      var comp = document.getElementById('rule-component').value || 'Component';
+      var mult = document.getElementById('rule-multiplier').value || '1.0x';
+      var gate = document.getElementById('rule-gate').value || 'None';
+      cells = '<td>' + kpi + '</td><td>' + comp + '</td><td>' + mult + '</td><td>' + gate + '</td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal(\'booster\',\'edit\')">Edit</button></td>';
+      break;
+    case 'band':
+      var min = document.getElementById('rule-min').value || '0';
+      var max = document.getElementById('rule-max').value || '100';
+      var score = document.getElementById('rule-score').value || '5';
+      cells = '<td>' + min + '%</td><td>' + max + '%</td><td>' + score + '</td><td><button class="btn-ghost" style="font-size:11px;" onclick="openRuleModal(\'band\',\'edit\')">Edit</button></td>';
+      break;
+  }
+
+  newRow.innerHTML = cells;
+  table.appendChild(newRow);
   showNotif('Rule saved successfully');
   closeRuleModal();
 }
 
 function deleteRule() {
   if (confirm('Delete this rule?')) {
+    // Remove last added row for demo (in real implementation, would track specific rule ID)
+    var ruleType = window.currentRuleType;
+    var tableId = ruleType + '-rules-table';
+    var table = document.getElementById(tableId);
+    if (table && table.rows.length > 0) {
+      table.deleteRow(table.rows.length - 1);
+    }
     showNotif('Rule deleted');
     closeRuleModal();
   }
@@ -7374,6 +7451,18 @@ function showDerivRuleModal(mode, data) {
 }
 
 function saveDerivRule() {
+  var priority = document.querySelector('#deriv-rule-modal input[placeholder="Auto-assigned"]').value || 'P-' + (Math.random() * 1000 | 0);
+  var zone = document.querySelector('#deriv-rule-modal input[placeholder*="North"]').value || 'North';
+  var segment = document.querySelector('#deriv-rule-modal input[placeholder*="Large"]').value || 'Mass';
+  var tier = document.querySelector('#deriv-rule-modal input[placeholder*="T1"]').value || 'T1';
+  var derived = document.querySelector('#deriv-rule-modal input[placeholder*="Calculated"]').value || 'Prime';
+
+  var table = document.querySelector('#screen-derivation-rules tbody');
+  if (table) {
+    var newRow = document.createElement('tr');
+    newRow.innerHTML = '<td>' + priority + '</td><td>' + zone + '</td><td>' + segment + '</td><td>' + tier + '</td><td>' + derived + '</td><td><button class="btn-ghost" style="font-size:11px;" onclick="showNotif(\'Edit derivation rule\')">Edit</button></td><td><button class="btn-ghost" style="font-size:11px;" onclick="showNotif(\'Delete derivation rule\')">Delete</button></td>';
+    table.appendChild(newRow);
+  }
   showNotif('Derivation rule saved');
   closeDerivRuleModal();
 }
@@ -7397,6 +7486,18 @@ function showInsurerModal(mode, data) {
 }
 
 function saveInsurer() {
+  var code = document.querySelector('#insurer-modal input[placeholder*="INS"]').value || 'INS-NEW';
+  var name = document.querySelector('#insurer-modal input[placeholder*="ABC"]').value || 'New Insurer';
+  var category = document.querySelector('#insurer-modal select').value || 'Strategic Private';
+  var mult = document.querySelector('#insurer-modal input[placeholder*="1.0"]').value || '1.0x';
+
+  var table = document.querySelector('#screen-insurer-master tbody');
+  if (table) {
+    var newRow = document.createElement('tr');
+    var badge = category === 'Strategic Private' ? '<span class="badge badge-active">Strategic</span>' : '<span class="badge badge-pending">' + category + '</span>';
+    newRow.innerHTML = '<td><code style="font-size:12px;">' + code + '</code></td><td>' + name + '</td><td>' + badge + '</td><td>' + mult + '</td><td><input type="checkbox" checked/></td><td><button class="btn-ghost" style="font-size:11px;" onclick="showNotif(\'Edit insurer\')">Edit</button><button class="btn-ghost" style="font-size:11px;color:#93000a;" onclick="showNotif(\'Delete insurer\')">Delete</button></td>';
+    table.appendChild(newRow);
+  }
   showNotif('Insurer saved successfully');
   closeInsurerModal();
 }
@@ -7431,6 +7532,16 @@ function showSpecialDealModal(mode, data) {
 }
 
 function saveSpecialDeal() {
+  var field = document.querySelector('#special-deal-modal select[placeholder*="utm"]')?.value || 'utm_campaign';
+  var pattern = document.querySelector('#special-deal-modal input[placeholder*="pattern"]')?.value || 'pattern';
+  var matchType = document.querySelector('#special-deal-modal select:last-of-type')?.value || 'contains';
+
+  var table = document.querySelector('#screen-special-deal-rules tbody');
+  if (table) {
+    var newRow = document.createElement('tr');
+    newRow.innerHTML = '<td>' + field + '</td><td><code style="font-size:12px;">' + pattern + '</code></td><td>' + matchType + '</td><td><input type="checkbox" checked/></td><td><button class="btn-ghost" style="font-size:11px;" onclick="showNotif(\'Test rule\')">Test</button></td><td><button class="btn-ghost" style="font-size:11px;" onclick="showNotif(\'Edit rule\')">Edit</button></td>';
+    table.appendChild(newRow);
+  }
   showNotif('Special deal rule saved');
   closeSpecialDealModal();
 }
