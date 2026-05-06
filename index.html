@@ -389,8 +389,8 @@ function doLogin() {
   }
 
   // Manager Ratings: Manager submit vs BU/Super review
-  var managerView = document.getElementById('manager-view');
-  var reviewView = document.getElementById('review-view');
+  var managerView = document.getElementById('manager-submit-view');
+  var reviewView = document.getElementById('manager-review-view');
   if (managerView && reviewView) {
     if (window.currentUserRole === 'MANAGER') {
       managerView.style.display = 'block';
@@ -398,9 +398,6 @@ function doLogin() {
     } else if (window.currentUserRole === 'BU_ADMIN' || window.currentUserRole === 'SUPER_ADMIN') {
       managerView.style.display = 'none';
       reviewView.style.display = 'block';
-      if (window.currentUserRole === 'SUPER_ADMIN') {
-        document.getElementById('export-ratings-btn').style.display = 'inline-flex';
-      }
     }
   }
 
@@ -1968,6 +1965,77 @@ function doLogout() {
             <div style="margin-top:6px;color:#fff;">→ STEP 3e: actual_post_booster = ₹<span style="color:#adf1ca;">1,04,660</span></div>
             <div style="margin-top:6px;color:#adf1ca;">→ STEP 3f: achievement% = 1,04,660 / 1,20,000 = <span style="color:#fff;">87.2%</span> → Band score: <span style="color:#fff;">7</span> (80–90%)</div>
             <div style="margin-top:6px;color:#fff;">→ weighted_score = 7 × 40 / 100 = <span style="color:#adf1ca;">2.80</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── MANAGER RATINGS ─────────────────────────────────── -->
+      <div id="screen-manager-ratings" class="screen">
+        <!-- MANAGER VIEW: Submit Ratings -->
+        <div id="manager-submit-view">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div>
+              <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Submit RM Ratings</h3>
+              <div style="font-size:13px;color:#747783;">Rate each RM on a scale of 1-10 for Apr 2026. Ratings locked after submission.</div>
+            </div>
+            <button class="btn-primary" onclick="submitAllRatings()" id="submit-ratings-btn"><span class="material-symbols-outlined" style="font-size:16px;">send</span> Submit All Ratings</button>
+          </div>
+
+          <div class="card" style="overflow:hidden;">
+            <table id="manager-ratings-table">
+              <thead><tr><th>RM Code</th><th>RM Name</th><th>Department</th><th>Rating (1-10)</th><th>Comments</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>IRM39260</td><td>Rajesh Sharma</td><td>Motor/North</td><td><input class="input" type="number" min="1" max="10" placeholder="—" style="width:80px;"/></td><td><input class="input" type="text" placeholder="Add comments..." style="flex:1;"/></td><td><span class="badge badge-draft">Draft</span></td></tr>
+                <tr><td>IRM39261</td><td>Priya Kapoor</td><td>Health/South</td><td><input class="input" type="number" min="1" max="10" placeholder="—" style="width:80px;"/></td><td><input class="input" type="text" placeholder="Add comments..." style="flex:1;"/></td><td><span class="badge badge-draft">Draft</span></td></tr>
+                <tr><td>IRM39262</td><td>Amitabh Singh</td><td>Life/East</td><td><input class="input" type="number" min="1" max="10" placeholder="—" style="width:80px;"/></td><td><input class="input" type="text" placeholder="Add comments..." style="flex:1;"/></td><td><span class="badge badge-draft">Draft</span></td></tr>
+                <tr><td>IRM39263</td><td>Deepika Reddy</td><td>Motor/West</td><td><input class="input" type="number" min="1" max="10" placeholder="—" style="width:80px;"/></td><td><input class="input" type="text" placeholder="Add comments..." style="flex:1;"/></td><td><span class="badge badge-draft">Draft</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:16px;padding:12px;background:#fff3e0;border-radius:10px;border-left:4px solid #e65100;font-size:12px;color:#e65100;">
+            <span class="material-symbols-outlined" style="font-size:14px;">info</span> After submission, your ratings are locked and sent to supervisors for final approval. You cannot edit or withdraw.
+          </div>
+        </div>
+
+        <!-- SUPER_ADMIN/BU_ADMIN VIEW: Review & Approve Ratings -->
+        <div id="manager-review-view" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div>
+              <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Manager Ratings Review</h3>
+              <div style="font-size:13px;color:#747783;">Review RM ratings submitted by managers. Approve or send back for revision.</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;margin-bottom:16px;">
+            <div class="tab active" onclick="switchManagerTab(event, 'pending-ratings')">Pending Review <span style="background:#ffdad6;color:#93000a;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-left:6px;">2</span></div>
+            <div class="tab" onclick="switchManagerTab(event, 'approved-ratings')">Approved (8)</div>
+          </div>
+
+          <!-- Pending Ratings -->
+          <div id="pending-ratings" style="display:block;">
+            <div class="card" style="overflow:hidden;">
+              <table>
+                <thead><tr><th>Manager</th><th>Ratings Count</th><th>Submitted On</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Manish Kumar</strong> (BU_ADMIN)</td><td>6 ratings</td><td>Apr 15, 2026</td><td><span class="badge badge-pending">Pending</span></td><td><button class="btn-ghost" style="font-size:11px;color:#2f59b7;" onclick="openRatingsDrawer('Manish Kumar')">Review</button></td></tr>
+                  <tr><td><strong>Neha Gupta</strong> (BU_ADMIN)</td><td>4 ratings</td><td>Apr 14, 2026</td><td><span class="badge badge-pending">Pending</span></td><td><button class="btn-ghost" style="font-size:11px;color:#2f59b7;" onclick="openRatingsDrawer('Neha Gupta')">Review</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Approved Ratings -->
+          <div id="approved-ratings" style="display:none;">
+            <div class="card" style="overflow:hidden;">
+              <table>
+                <thead><tr><th>Manager</th><th>Ratings Count</th><th>Submitted On</th><th>Approved On</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Amit Patel</strong></td><td>5 ratings</td><td>Apr 10, 2026</td><td>Apr 12, 2026</td><td><span class="badge badge-active">Approved</span></td></tr>
+                  <tr><td><strong>Sunita Joshi</strong></td><td>3 ratings</td><td>Apr 8, 2026</td><td>Apr 9, 2026</td><td><span class="badge badge-active">Approved</span></td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -7579,7 +7647,26 @@ function closeRequestParamModal() {
 }
 
 function submitParamRequest() {
-  showNotif('Parameter request submitted. Awaiting Super Admin approval.');
+  var name = document.getElementById('rp-name').value.trim();
+  var type = document.getElementById('rp-type').value;
+  var values = document.getElementById('rp-values').value.trim();
+  var def = document.getElementById('rp-def').value.trim();
+  var just = document.getElementById('rp-just').value.trim();
+
+  if (!name) { showNotif('Parameter name is required'); return; }
+  if (!def) { showNotif('Definition is required'); return; }
+  if (!just) { showNotif('Justification is required'); return; }
+
+  var tbody = document.querySelector('#my-requests tbody');
+  var newRow = '<tr><td><strong>' + name + '</strong></td><td>' + type + '</td><td>' + just + '</td><td><span class="badge badge-pending">Pending</span></td><td>' + new Date().toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) + '</td></tr>';
+  tbody.insertAdjacentHTML('beforeend', newRow);
+
+  document.getElementById('rp-name').value = '';
+  document.getElementById('rp-values').value = '';
+  document.getElementById('rp-def').value = '';
+  document.getElementById('rp-just').value = '';
+
+  showNotif('✓ Parameter request submitted. Awaiting Super Admin approval.');
   closeRequestParamModal();
 }
 
@@ -7603,23 +7690,24 @@ function closeRejectParamModal() {
   document.getElementById('reject-param-modal').style.display = 'none';
 }
 
-function confirmApproveParam() {
-  var comment = document.getElementById('approve-comment').value || '(no comment)';
-  saveSessionState();
-  showNotif('✓ Parameter approved and published. Notification sent to requester.');
-  closeApproveParamModal();
-}
-
-function confirmRejectParam() {
-  var reason = document.getElementById('reject-reason').value;
-  if (!reason.trim()) { showNotif('Please provide a rejection reason'); return; }
-  saveSessionState();
-  showNotif('✓ Parameter request rejected. Notification sent to requester.');
-  closeRejectParamModal();
-}
-
 function saveParameter() {
-  showNotif('Parameter added to live catalog');
+  var nameInput = document.querySelector('#add-param-modal input[placeholder*="channel_type"]') || document.querySelector('#add-param-modal input');
+  var name = nameInput.value.trim();
+  var typeInput = document.querySelector('#add-param-modal select');
+  var type = typeInput.value;
+  var valuesInput = document.querySelectorAll('#add-param-modal input')[2];
+  var values = valuesInput.value.trim();
+
+  if (!name) { showNotif('Parameter name is required'); return; }
+
+  var tbody = document.querySelector('#all-params tbody');
+  var newRow = '<tr><td><strong>' + name + '</strong></td><td>' + type + '</td><td>' + values + '</td><td><span class="badge badge-active">Live</span></td><td>Admin-created</td><td><button class="btn-ghost" style="font-size:11px;" onclick="editParameter(\'' + name + '\')">Edit</button></td></tr>';
+  tbody.insertAdjacentHTML('beforeend', newRow);
+
+  nameInput.value = '';
+  valuesInput.value = '';
+
+  showNotif('✓ Parameter added to live catalog');
   closeAddParamModal();
 }
 
@@ -7637,16 +7725,40 @@ function rejectParameter(paramName) {
 
 function confirmApproveParam() {
   var param = document.getElementById('approve-param-modal').getAttribute('data-param');
-  showNotif('Parameter ' + param + ' approved and added to live catalog');
-  document.getElementById('approve-param-overlay').style.display = 'none';
-  document.getElementById('approve-param-modal').style.display = 'none';
+  var tbody = document.querySelector('#all-params tbody');
+
+  var pendingRow = Array.from(document.querySelectorAll('#pending-params tbody tr')).find(r =>
+    r.querySelector('td:first-child strong').textContent === param
+  );
+
+  if (pendingRow) {
+    var cells = pendingRow.querySelectorAll('td');
+    var dataType = cells[1].textContent;
+    var newRow = '<tr><td><strong>' + param + '</strong></td><td>' + dataType + '</td><td>—</td><td><span class="badge badge-active">Live</span></td><td>Admin-approved</td><td><button class="btn-ghost" style="font-size:11px;" onclick="editParameter(\'' + param + '\')">Edit</button></td></tr>';
+    tbody.insertAdjacentHTML('beforeend', newRow);
+    pendingRow.remove();
+  }
+
+  showNotif('✓ Parameter ' + param + ' approved and published. Requester notified.');
+  closeApproveParamModal();
 }
 
 function confirmRejectParam() {
   var param = document.getElementById('reject-param-modal').getAttribute('data-param');
-  showNotif('Parameter ' + param + ' rejected. Requester notified.');
-  document.getElementById('reject-param-overlay').style.display = 'none';
-  document.getElementById('reject-param-modal').style.display = 'none';
+  var reason = document.getElementById('reject-reason').value.trim();
+  if (!reason) { showNotif('Please provide a rejection reason'); return; }
+
+  var pendingRow = Array.from(document.querySelectorAll('#pending-params tbody tr')).find(r =>
+    r.querySelector('td:first-child strong').textContent === param
+  );
+
+  if (pendingRow) {
+    pendingRow.remove();
+  }
+
+  document.getElementById('reject-reason').value = '';
+  showNotif('✓ Parameter ' + param + ' rejected. Requester notified.');
+  closeRejectParamModal();
 }
 
 function editParameter(paramName) {
@@ -7665,23 +7777,61 @@ function closeRequestKpiModal() {
 }
 
 function submitKpiRequest() {
-  showNotif('KPI request submitted. Awaiting Super Admin approval.');
+  var inputs = document.querySelectorAll('#request-kpi-modal .tms-modal-body input');
+  var code = inputs[0].value.trim();
+  var name = inputs[1].value.trim();
+  var unit = inputs[3].value.trim();
+  var family = document.querySelector('#request-kpi-modal select').value;
+  var desc = document.querySelector('#request-kpi-modal textarea').value.trim();
+
+  if (!code || !name || !unit) { showNotif('Please fill in all required fields'); return; }
+
+  var tbody = document.querySelector('#kpi-catalog-body');
+  var familyColor = {'Revenue':'#dae2ff','Activity':'#fff3e0','Quality':'#f2f4f6'}[family] || '#f2f4f6';
+  var familyTextColor = {'Revenue':'#00296d','Activity':'#e65100','Quality':'#434652'}[family] || '#434652';
+
+  var newRow = '<tr data-family="' + family.toUpperCase() + '"><td><code style="font-size:11px;background:' + familyColor + ';padding:2px 8px;border-radius:6px;color:' + familyTextColor + ';font-weight:700;">' + code + '</code></td><td><strong>' + name + '</strong><div style="font-size:11px;color:#747783;">' + desc + '</div></td><td><span style="background:' + familyColor + ';color:' + familyTextColor + ';padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;">' + family + '</span></td><td>' + unit + '</td><td>—</td><td style="font-size:11px;color:#747783;">pending review</td><td><span class="badge badge-pending">Pending</span></td><td><button class="btn-ghost" style="font-size:11px;padding:4px 8px;" onclick="approveKpi(\'' + code + '\')">Approve</button></td></tr>';
+  tbody.insertAdjacentHTML('beforeend', newRow);
+
+  document.querySelectorAll('#request-kpi-modal input').forEach(inp => inp.value = '');
+  document.querySelector('#request-kpi-modal textarea').value = '';
+
+  showNotif('✓ KPI request submitted. Awaiting Super Admin approval.');
   closeRequestKpiModal();
 }
 
 function approveKpi(kpiCode) {
-  if (confirm('Approve KPI ' + kpiCode + '?')) {
-    showNotif('KPI ' + kpiCode + ' approved and added to catalog');
+  var row = Array.from(document.querySelectorAll('#kpi-catalog-body tr')).find(r =>
+    r.querySelector('code') && r.querySelector('code').textContent === kpiCode
+  );
+  if (row) {
+    var statusCell = row.querySelector('td:nth-child(7)');
+    statusCell.innerHTML = '<span class="badge badge-active">Active</span>';
+    var actionCell = row.querySelector('td:nth-child(8)');
+    actionCell.innerHTML = '<button class="btn-ghost" style="font-size:11px;padding:4px 8px;" onclick="openKpiEdit(\'' + kpiCode + '\')">Edit</button>';
   }
+  showNotif('✓ KPI ' + kpiCode + ' approved and added to catalog');
 }
 
 function rejectKpi(kpiCode) {
-  if (confirm('Reject KPI ' + kpiCode + '? Requester will be notified.')) {
-    showNotif('KPI ' + kpiCode + ' rejected. Requester notified.');
+  var row = Array.from(document.querySelectorAll('#kpi-catalog-body tr')).find(r =>
+    r.querySelector('code') && r.querySelector('code').textContent === kpiCode
+  );
+  if (row) {
+    row.remove();
   }
+  showNotif('✓ KPI ' + kpiCode + ' rejected. Requester notified.');
 }
 
 // ── Manager Ratings Workflow (Phase C) ───────────────────────────────────
+function switchManagerTab(e, tabName) {
+  document.querySelectorAll('#manager-review-view .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#manager-review-view > div[id]').forEach(d => d.style.display = 'none');
+  e.target.classList.add('active');
+  var tab = document.getElementById(tabName);
+  if (tab) tab.style.display = 'block';
+}
+
 function switchRatingsTab(e, tabName) {
   document.querySelectorAll('#screen-manager-ratings .tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('#screen-manager-ratings > div[id]').forEach(d => d.style.display = 'none');
@@ -7691,16 +7841,31 @@ function switchRatingsTab(e, tabName) {
 }
 
 function submitAllRatings() {
-  if (confirm('Submit all ratings? You will not be able to edit after submission.')) {
-    document.querySelectorAll('#manager-ratings-table input').forEach(inp => inp.disabled = true);
-    showNotif('All ratings submitted successfully. Status: SUBMITTED');
-  }
+  var hasRatings = false;
+  document.querySelectorAll('#manager-ratings-table input[type="number"]').forEach(inp => {
+    if (inp.value) hasRatings = true;
+  });
+
+  if (!hasRatings) { showNotif('Please enter at least one rating before submitting'); return; }
+
+  if (!confirm('Submit all ratings? You will not be able to edit after submission.')) return;
+
+  document.querySelectorAll('#manager-ratings-table tbody tr').forEach(function(row) {
+    var cells = row.querySelectorAll('td');
+    cells[5].innerHTML = '<span class="badge badge-active">Submitted</span>';
+  });
+
+  document.querySelectorAll('#manager-ratings-table input').forEach(inp => inp.disabled = true);
+  document.getElementById('submit-ratings-btn').disabled = true;
+
+  showNotif('✓ All ratings submitted successfully. Awaiting supervisor approval.');
 }
 
 function openRatingsDrawer(managerName) {
   document.getElementById('ratings-drawer-overlay').style.display = 'block';
   document.getElementById('ratings-drawer').style.display = 'flex';
   document.getElementById('ratings-drawer-title').textContent = 'Ratings from ' + managerName;
+  document.getElementById('ratings-drawer').setAttribute('data-manager', managerName);
 }
 
 function closeRatingsDrawer() {
@@ -7709,7 +7874,22 @@ function closeRatingsDrawer() {
 }
 
 function approveAllRatings() {
-  showNotif('All ratings approved. RMs notified.');
+  var manager = document.getElementById('ratings-drawer').getAttribute('data-manager');
+  var tbody = document.querySelector('#approved-ratings tbody');
+  var ratingCount = document.querySelector('#ratings-drawer tbody tr').length;
+
+  var pendingRow = Array.from(document.querySelectorAll('#pending-ratings tbody tr')).find(r =>
+    r.querySelector('td:first-child strong').textContent === manager
+  );
+
+  if (pendingRow) {
+    var approvedDate = new Date().toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'});
+    var newRow = '<tr><td><strong>' + manager + '</strong></td><td>' + ratingCount + ' ratings</td><td>' + pendingRow.cells[2].textContent + '</td><td>' + approvedDate + '</td><td><span class="badge badge-active">Approved</span></td></tr>';
+    tbody.insertAdjacentHTML('beforeend', newRow);
+    pendingRow.remove();
+  }
+
+  showNotif('✓ All ratings approved. RMs notified.');
   closeRatingsDrawer();
 }
 
@@ -7719,7 +7899,13 @@ function sendBackRatings() {
 }
 
 function confirmSendBack() {
-  showNotif('Ratings sent back for revision. Manager notified.');
+  var reason = document.querySelector('#sendback-reason-modal textarea').value.trim();
+  if (!reason) { showNotif('Please provide a reason for sending back'); return; }
+
+  var manager = document.getElementById('ratings-drawer').getAttribute('data-manager');
+  document.querySelector('#sendback-reason-modal textarea').value = '';
+
+  showNotif('✓ Ratings sent back for revision. ' + manager + ' notified with reason.');
   document.getElementById('sendback-reason-overlay').style.display = 'none';
   document.getElementById('sendback-reason-modal').style.display = 'none';
   closeRatingsDrawer();
