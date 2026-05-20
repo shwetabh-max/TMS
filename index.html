@@ -241,6 +241,51 @@
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes slide-in-drawer { from { transform: translateX(100%); } to { transform: translateX(0); } }
 
+  /* ─── PHASE 2: COHORT WORKFLOWS ─────────────────────────── */
+  /* Wizard steps indicator */
+  .wizard-steps { display: flex; padding: 16px 24px; gap: 0; border-bottom: 1px solid #e5e7eb; }
+  .wizard-steps .step { flex: 1; text-align: center; font-size: 12px; font-weight: 500; color: #9ca3af; padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; }
+  .wizard-steps .step.active { color: #1e40af; border-bottom-color: #1e40af; font-weight: 600; }
+  .wizard-steps .step.completed { color: #059669; border-bottom-color: #059669; }
+
+  /* Status chips */
+  .status-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+  .status-active { background: #d1fae5; color: #065f46; }
+  .status-pending { background: #fef3c7; color: #92400e; }
+  .status-rejected { background: #fee2e2; color: #991b1b; }
+  .status-inactive { background: #f3f4f6; color: #6b7280; }
+  .status-withdrawn { background: #f3f4f6; color: #9ca3af; text-decoration: line-through; }
+
+  /* Aging badges */
+  .age-fresh { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  .age-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  .age-overdue { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+
+  /* Cohort Drawer (override base tms-drawer for cohort-specific) */
+  #cohort-review-drawer { position: fixed; top: 0; right: 0; height: 100vh; width: 500px; background: white; box-shadow: -4px 0 24px rgba(0,0,0,0.12); z-index: 50; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.25s ease; }
+  #cohort-review-drawer.open { transform: translateX(0); }
+  .drawer-header { padding: 20px 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 24px; }
+  .drawer-footer { padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; gap: 12px; justify-content: flex-end; background: #f9fafb; }
+  .drawer-section { margin-bottom: 24px; }
+  .drawer-section h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #6b7280; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .drawer-field { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+  .drawer-field:last-child { border-bottom: none; }
+  .drawer-field label { color: #6b7280; }
+  .drawer-field span { font-weight: 500; color: #111827; text-align: right; max-width: 65%; }
+
+  /* Rejection inline display */
+  .rejection-banner { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #92400e; }
+  .rejection-banner strong { color: #7c2d12; display: block; margin-bottom: 4px; }
+
+  /* Danger button */
+  .btn-danger { background: #dc2626; color: white; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-danger:hover { background: #b91c1c; }
+
+  /* Modal close button (alias) */
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #9ca3af; padding: 4px; border-radius: 6px; transition: all 0.15s; }
+  .modal-close:hover { background: #f3f4f6; color: #374151; }
+
   /* ─── AUDITOR READ-ONLY MODE ─────────────────────────────── */
   body.auditor-mode button:not(.auditor-allowed),
   body.auditor-mode [onclick*="create"],
@@ -754,211 +799,153 @@ function doLogout() {
 
       <!-- ─── COHORTS ─────────────────────────────────────── -->
       <div id="screen-cohorts" class="screen">
-        <!-- Create Cohort Wizard Modal -->
-        <div id="cohort-wizard" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:center;justify-content:center;">
-          <div class="card" style="width:700px;max-height:85vh;overflow-y:auto;padding:36px;position:relative;">
-            <button onclick="closeWizard()" style="position:absolute;top:16px;right:16px;border:none;background:none;cursor:pointer;font-size:20px;color:#747783;">✕</button>
-            <h2 style="font-family:Manrope;font-size:22px;font-weight:800;color:#00296d;margin:0 0 8px;">Create Parent Cohort</h2>
-            <p style="color:#747783;font-size:14px;margin:0 0 28px;">Configure the cohort that defines eligibility for a function and period.</p>
-
-            <!-- Steps -->
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:32px;">
-              <div class="step-dot active" id="step1-dot">1</div>
-              <div style="height:2px;flex:1;background:#e1e2e5;"></div>
-              <div class="step-dot pending" id="step2-dot">2</div>
-              <div style="height:2px;flex:1;background:#e1e2e5;"></div>
-              <div class="step-dot pending" id="step3-dot">3</div>
-            </div>
-            <div id="step1-labels" style="display:flex;justify-content:space-between;font-size:11px;color:#747783;font-weight:600;margin-top:-20px;margin-bottom:24px;">
-              <span>Parent Info</span><span>Upload Sub-Cohorts</span><span>Review & Confirm</span>
-            </div>
-
-            <div id="wizard-step-1">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-                <div style="grid-column:1/-1;">
-                  <label class="label">Cohort Name</label>
-                  <input id="cohort-name" class="input" value="Motor Q2 2026 — Standard" type="text"/>
-                </div>
-                <div>
-                  <label class="label">Function</label>
-                  <select id="cohort-function" class="input">
-                    <option>Motor</option><option>Health</option><option>Life</option><option>CL</option><option>Retail</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label">Start Date</label>
-                  <input id="cohort-start-date" class="input" type="date" value="2026-04-01"/>
-                </div>
-                <div>
-                  <label class="label">End Date (optional)</label>
-                  <input id="cohort-end-date" class="input" type="date" value="2026-06-30"/>
-                </div>
-                <div>
-                  <label class="label">Status</label>
-                  <select id="cohort-status" class="input"><option>Active (immediate)</option><option>Future-dated (auto-activates)</option></select>
-                </div>
-              </div>
-              <div style="margin-top:8px;padding:12px;background:#dae2ff;border-radius:10px;font-size:13px;color:#00296d;">
-                <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;">info</span>
-                One active parent per function (D2). Future start_date allows auto-activation (D3).
-              </div>
-              <div style="display:flex;justify-content:flex-end;margin-top:24px;">
-                <button class="btn-primary" onclick="wizardNext(2)">Next: Upload Sub-Cohorts →</button>
-              </div>
-            </div>
-
-            <div id="wizard-step-2" style="display:none;">
-              <div style="border:2px dashed #c4c6d4;border-radius:14px;padding:32px;text-align:center;margin-bottom:16px;cursor:pointer;transition:all 0.2s;" onmouseenter="this.style.borderColor='#2f59b7'" onmouseleave="this.style.borderColor='#c4c6d4'">
-                <span class="material-symbols-outlined" style="font-size:40px;color:#2f59b7;display:block;margin-bottom:8px;">upload_file</span>
-                <div style="font-weight:600;color:#191c1e;margin-bottom:4px;">Drag & drop cohort_upload_template.xlsx</div>
-                <div style="font-size:12px;color:#747783;">Or click to browse. Validates all rows before saving.</div>
-              </div>
-              <!-- Preview table (mocked) -->
-              <div style="background:#f8f9fc;border-radius:12px;padding:12px;border:1px solid #e7e8eb;">
-                <div style="font-size:12px;font-weight:700;color:#003521;margin-bottom:8px;">✓ 8 sub-cohorts parsed — 0 errors</div>
-                <table>
-                  <thead><tr><th>Function</th><th>Segment</th><th>Zone</th><th>Salary Range</th><th>Prime/Growth</th><th>Tier</th><th>Tenurity</th></tr></thead>
-                  <tbody>
-                    <tr><td>Motor</td><td>Mass</td><td>North</td><td>3L – 6L</td><td>Prime</td><td>Core</td><td>M0–M2</td></tr>
-                    <tr><td>Motor</td><td>Mass</td><td>North</td><td>3L – 6L</td><td>Prime</td><td>Core</td><td>M3–M5</td></tr>
-                    <tr><td>Motor</td><td>Mass</td><td>South</td><td>3L – 6L</td><td>Growth</td><td>Emerging</td><td>M6–M11</td></tr>
-                    <tr><td>Motor</td><td>Fleets</td><td>West</td><td>6L – 10L</td><td>Prime</td><td>Core</td><td>M12+</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div style="display:flex;justify-content:space-between;margin-top:24px;">
-                <button class="btn-secondary" onclick="wizardNext(1)">← Back</button>
-                <button class="btn-primary" onclick="wizardNext(3)">Next: Review →</button>
-              </div>
-            </div>
-
-            <div id="wizard-step-3" style="display:none;">
-              <div style="background:#f8f9fc;border-radius:14px;padding:20px;border:1px solid #e7e8eb;margin-bottom:16px;">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
-                  <div><span style="color:#747783;">Cohort No.:</span> <strong>PC-17042026-01</strong></div>
-                  <div><span style="color:#747783;">Function:</span> <strong>Motor</strong></div>
-                  <div><span style="color:#747783;">Start Date:</span> <strong>Apr 1, 2026</strong></div>
-                  <div><span style="color:#747783;">End Date:</span> <strong>Jun 30, 2026</strong></div>
-                  <div><span style="color:#747783;">Sub-cohorts:</span> <strong>8</strong></div>
-                  <div><span style="color:#747783;">Status:</span> <span class="badge badge-active">Active</span></div>
-                </div>
-              </div>
-              <div style="padding:12px;background:#adf1ca;border-radius:10px;font-size:13px;color:#003521;margin-bottom:16px;">
-                All 8 sub-cohorts have unique dimension hashes. No conflicts detected.
-              </div>
-              <div style="display:flex;justify-content:space-between;">
-                <button class="btn-secondary" onclick="wizardNext(2)">← Back</button>
-                <button class="btn-primary" onclick="createCohortDone()">
-                  <span class="material-symbols-outlined" style="font-size:16px;">check</span> Create Cohort
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cohorts List -->
+        <!-- Header -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
           <div>
-            <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Parent Cohorts</h3>
-            <div style="font-size:13px;color:#747783;">One active parent per function per period (D2)</div>
+            <h3 style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0 0 4px;">Cohorts</h3>
+            <div style="font-size:13px;color:#747783;">Manage cohort definitions across all business units</div>
           </div>
-          <div style="display:flex;gap:10px;">
-            <select class="input" style="width:150px;padding:8px 12px;font-size:13px;">
-              <option>All Functions</option><option>Motor</option><option>Health</option><option>Life</option><option>CL</option><option>Retail</option>
-            </select>
-            <button class="btn-primary" onclick="openCreateCohort()">
-              <span class="material-symbols-outlined" style="font-size:16px;">add</span> Create Cohort
-            </button>
+          <button id="cohort-create-btn" class="btn-primary" onclick="openCohortWizard()">
+            <span class="material-symbols-outlined" style="font-size:16px;">add</span> Create Cohort
+          </button>
+        </div>
+
+        <!-- Tab bar -->
+        <div id="cohorts-tab-bar" style="display:flex;gap:6px;padding:4px;background:#f2f4f6;border-radius:12px;width:fit-content;margin-bottom:20px;"></div>
+
+        <!-- Tab content -->
+        <div id="cohorts-tab-content"></div>
+
+        <!-- Review Drawer -->
+        <div id="cohort-drawer-overlay" onclick="closeCohortDrawer()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:49;"></div>
+        <div id="cohort-review-drawer" style="">
+          <div class="drawer-header">
+            <h3 style="font-family:Manrope;font-size:17px;font-weight:800;color:#191c1e;margin:0;">Review Cohort Request</h3>
+            <button onclick="closeCohortDrawer()" class="modal-close">✕</button>
+          </div>
+          <div class="drawer-body">
+            <div id="cohort-drawer-content"></div>
+          </div>
+          <div class="drawer-footer">
+            <button onclick="openRejectCohortModal()" class="btn-danger">Reject</button>
+            <button onclick="openApproveCohortModal()" class="btn-primary">Approve →</button>
           </div>
         </div>
 
-        <div class="card" style="overflow:hidden;">
-          <table>
-            <thead>
-              <tr>
-                <th>Cohort No.</th><th>Name</th><th>Function</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Sub-cohorts</th><th>Target</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">PC-01042026-01</code></td>
-                <td><strong>Motor Q2 2026</strong></td>
-                <td>Motor</td><td>Apr 1, 2026</td><td>Jun 30, 2026</td>
-                <td><span class="badge badge-active">&#9679; Active</span></td><td>12</td>
-                <td><span style="background:#adf1ca;color:#003521;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">Y &#10003; Defined</span></td>
-                <td style="white-space:nowrap;">
-                  <button class="btn-ghost" style="font-size:12px;" onclick="showNotif('Viewing PC-01042026-01')">View</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#e65100;" onclick="deactivateCohort('PC-01042026-01')">Deactivate</button>
-                </td>
-              </tr>
-              <tr>
-                <td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">PC-01042026-02</code></td>
-                <td><strong>Health Q2 2026</strong></td>
-                <td>Health</td><td>Apr 1, 2026</td><td>Jun 30, 2026</td>
-                <td><span class="badge badge-active">&#9679; Active</span></td><td>8</td>
-                <td><span style="background:#adf1ca;color:#003521;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">Y &#10003; Defined</span></td>
-                <td style="white-space:nowrap;">
-                  <button class="btn-ghost" style="font-size:12px;" onclick="showNotif('Viewing PC-01042026-02')">View</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#e65100;" onclick="deactivateCohort('PC-01042026-02')">Deactivate</button>
-                </td>
-              </tr>
-              <tr>
-                <td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">PC-01042026-03</code></td>
-                <td><strong>Life Q2 2026</strong></td>
-                <td>Life</td><td>Apr 1, 2026</td><td>Jun 30, 2026</td>
-                <td><span class="badge badge-active">&#9679; Active</span></td><td>10</td>
-                <td><span style="background:#fff3e0;color:#e65100;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">&#126; Partial (3/10)</span></td>
-                <td style="white-space:nowrap;">
-                  <button class="btn-ghost" style="font-size:12px;" onclick="showNotif('Viewing PC-01042026-03')">View</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#2f59b7;" onclick="navigate('dashboard')">Add Plans</button>
-                </td>
-              </tr>
-              <tr>
-                <td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">PC-01042026-04</code></td>
-                <td><strong>Commercial Lines Q2 2026</strong></td>
-                <td>CL</td><td>Apr 1, 2026</td><td>Jun 30, 2026</td>
-                <td><span class="badge badge-active">&#9679; Active</span></td><td>6</td>
-                <td><span style="background:#adf1ca;color:#003521;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">Y &#10003; Defined</span></td>
-                <td style="white-space:nowrap;">
-                  <button class="btn-ghost" style="font-size:12px;" onclick="showNotif('Viewing PC-01042026-04')">View</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#e65100;" onclick="deactivateCohort('PC-01042026-04')">Deactivate</button>
-                </td>
-              </tr>
-              <tr>
-                <td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">PC-01042026-05</code></td>
-                <td><strong>Retail Q2 2026</strong></td>
-                <td>Retail</td><td>Apr 1, 2026</td><td>Jun 30, 2026</td>
-                <td><span class="badge badge-active">&#9679; Active</span></td><td>9</td>
-                <td><span style="background:#adf1ca;color:#003521;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">Y &#10003; Defined</span></td>
-                <td style="white-space:nowrap;">
-                  <button class="btn-ghost" style="font-size:12px;" onclick="showNotif('Viewing PC-01042026-05')">View</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#e65100;" onclick="deactivateCohort('PC-01042026-05')">Deactivate</button>
-                </td>
-              </tr>
-              <tr>
-                <td><code style="font-size:12px;background:#cdddff;padding:2px 8px;border-radius:6px;color:#00296d;">PC-01052026-01</code></td>
-                <td><strong>Motor May 2026 — Central Zone</strong></td>
-                <td>Motor</td><td>May 1, 2026</td><td>Jun 30, 2026</td>
-                <td><span style="background:#cdddff;color:#00296d;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">&#9675; Future-dated</span></td><td>4</td>
-                <td><span style="background:#ffdad6;color:#93000a;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">N &#8212; Not defined</span></td>
-                <td style="white-space:nowrap;">
-                  <button class="btn-ghost" style="font-size:12px;" onclick="showNotif('Viewing PC-01052026-01')">View</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#2f59b7;" onclick="navigate('dashboard')">Add Plans</button>
-                </td>
-              </tr>
-              <tr style="opacity:0.65;">
-                <td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">PC-01012026-01</code></td>
-                <td>Motor Q1 2026</td>
-                <td>Motor</td><td>Jan 1, 2026</td><td>Mar 31, 2026</td>
-                <td><span class="badge badge-archived">Archived</span></td><td>11</td>
-                <td><span style="background:#e1e2e5;color:#434652;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">Y (Archived)</span></td>
-                <td style="white-space:nowrap;">
-                  <button class="btn-ghost" style="font-size:12px;" onclick="showNotif('Viewing archived cohort')">View</button>
-                  <button class="btn-ghost" style="font-size:12px;color:#2f59b7;" onclick="openReactivateModal('PC-01012026-01')">Reactivate</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Create/Edit Cohort Wizard Modal -->
+        <div id="cohort-create-modal" class="tms-modal-overlay" style="display:none;">
+          <div class="tms-modal" style="max-width:640px;width:90%;padding:0;overflow:hidden;">
+            <div class="tms-modal-header" style="padding:20px 24px;border-bottom:1px solid #e5e7eb;margin-bottom:0;">
+              <h3 id="cohort-wizard-title" style="font-family:Manrope;font-size:18px;font-weight:800;color:#191c1e;margin:0;">Create Cohort</h3>
+              <button onclick="closeCohortWizard()" class="modal-close">✕</button>
+            </div>
+            <div class="wizard-steps" id="cohort-wizard-steps">
+              <div class="step active" data-step="1">1 Identity</div>
+              <div class="step" data-step="2">2 Demographics</div>
+              <div class="step" data-step="3">3 Review</div>
+            </div>
+            <div class="tms-modal-body" style="padding:24px;max-height:65vh;overflow-y:auto;">
+              <div id="cohort-wizard-content"></div>
+            </div>
+            <div class="tms-modal-footer" style="padding:16px 24px;border-top:1px solid #e5e7eb;">
+              <button id="cohort-wizard-back" onclick="cohortWizardBack()" style="display:none;" class="btn-secondary">← Back</button>
+              <button id="cohort-wizard-next" onclick="cohortWizardNext()" class="btn-primary">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Approve Cohort Modal -->
+        <div id="cohort-approve-modal" class="tms-modal-overlay" style="display:none;">
+          <div class="tms-modal" style="max-width:460px;">
+            <div class="tms-modal-header">
+              <h3 style="font-family:Manrope;font-size:17px;font-weight:800;color:#191c1e;margin:0;">Approve Cohort</h3>
+              <button onclick="closeApproveCohortModal()" class="modal-close">✕</button>
+            </div>
+            <div class="tms-modal-body">
+              <p id="cohort-approve-msg" style="font-size:14px;color:#374151;margin:0 0 16px;">Approve cohort <strong id="cohort-approve-name"></strong>? This will make it available for target plan assignment.</p>
+              <div>
+                <label style="font-size:13px;color:#374151;font-weight:500;">Comment (optional)</label>
+                <textarea id="cohort-approve-comment" placeholder="Add a note for the requester..." style="width:100%;margin-top:6px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;resize:vertical;min-height:72px;"></textarea>
+              </div>
+            </div>
+            <div class="tms-modal-footer">
+              <button onclick="closeApproveCohortModal()" class="btn-secondary">Cancel</button>
+              <button onclick="confirmApproveCohort()" class="btn-primary">✓ Approve &amp; Activate</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reject Cohort Modal -->
+        <div id="cohort-reject-modal" class="tms-modal-overlay" style="display:none;">
+          <div class="tms-modal" style="max-width:480px;">
+            <div class="tms-modal-header">
+              <h3 style="font-family:Manrope;font-size:17px;font-weight:800;color:#191c1e;margin:0;">Reject Cohort</h3>
+              <button onclick="closeRejectCohortModal()" class="modal-close">✕</button>
+            </div>
+            <div class="tms-modal-body">
+              <p style="font-size:14px;color:#374151;margin:0 0 16px;">Send <strong id="cohort-reject-name"></strong> back to the requester with a reason.</p>
+              <div style="margin-top:16px;">
+                <label style="font-size:13px;color:#374151;font-weight:500;">Rejection Category <span style="color:red">*</span></label>
+                <select id="cohort-reject-category" style="width:100%;margin-top:6px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;">
+                  <option value="">Select a category...</option>
+                  <option value="Duplicate">Duplicate cohort</option>
+                  <option value="Bad definition">Bad definition / unclear scope</option>
+                  <option value="Missing data">Missing required data</option>
+                  <option value="Out of BU scope">Out of BU scope</option>
+                  <option value="Other">Other</option>
+                </select>
+                <div id="cohort-reject-cat-err" style="color:red;font-size:12px;display:none;margin-top:4px;">Please select a category</div>
+              </div>
+              <div style="margin-top:14px;">
+                <label style="font-size:13px;color:#374151;font-weight:500;">Reason <span style="color:red">*</span> <span style="color:#9ca3af;font-weight:400;">(min 40 characters)</span></label>
+                <textarea id="cohort-reject-reason" oninput="updateRejectCharCount()" placeholder="Explain why this cohort is being rejected and what the requester should change..." style="width:100%;margin-top:6px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;resize:vertical;min-height:100px;"></textarea>
+                <div id="cohort-reject-reason-err" style="color:red;font-size:12px;display:none;margin-top:4px;">Minimum 40 characters required</div>
+                <div id="cohort-reject-char-count" style="font-size:11px;color:#9ca3af;text-align:right;margin-top:4px;">0 / 40 min</div>
+              </div>
+            </div>
+            <div class="tms-modal-footer">
+              <button onclick="closeRejectCohortModal()" class="btn-secondary">Cancel</button>
+              <button onclick="confirmRejectCohort()" class="btn-danger">Send Back to Requester</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View Cohort Modal -->
+        <div id="cohort-view-modal" class="tms-modal-overlay" style="display:none;">
+          <div class="tms-modal" style="max-width:560px;">
+            <div class="tms-modal-header">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <h3 style="font-family:Manrope;font-size:17px;font-weight:800;color:#191c1e;margin:0;">Cohort Details</h3>
+                <span id="cohort-view-status-badge"></span>
+              </div>
+              <button onclick="document.getElementById('cohort-view-modal').style.display='none'" class="modal-close">✕</button>
+            </div>
+            <div class="tms-modal-body" id="cohort-view-content" style="max-height:65vh;overflow-y:auto;"></div>
+            <div class="tms-modal-footer">
+              <button onclick="document.getElementById('cohort-view-modal').style.display='none'" class="btn-secondary">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deactivate Cohort Modal -->
+        <div id="cohort-deactivate-modal" class="tms-modal-overlay" style="display:none;">
+          <div class="tms-modal" style="max-width:460px;">
+            <div class="tms-modal-header">
+              <h3 style="font-family:Manrope;font-size:17px;font-weight:800;color:#dc2626;margin:0;">Deactivate Cohort</h3>
+              <button onclick="document.getElementById('cohort-deactivate-modal').style.display='none'" class="modal-close">✕</button>
+            </div>
+            <div class="tms-modal-body">
+              <p id="cohort-deactivate-msg" style="font-size:14px;color:#374151;margin:0 0 16px;"></p>
+              <div>
+                <label style="font-size:13px;color:#374151;font-weight:500;">Reason (optional)</label>
+                <textarea id="cohort-deactivate-reason" placeholder="Why is this cohort being deactivated?" style="width:100%;margin-top:6px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;resize:vertical;min-height:72px;"></textarea>
+              </div>
+            </div>
+            <div class="tms-modal-footer">
+              <button onclick="document.getElementById('cohort-deactivate-modal').style.display='none'" class="btn-secondary">Cancel</button>
+              <button onclick="confirmDeactivateCohort()" class="btn-danger">Confirm Deactivate</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -5307,9 +5294,8 @@ window.confirmResolve = function() {
 };
 
 function deactivateCohort(cohortId) {
-  if (confirm('Deactivate cohort ' + cohortId + '? Active employees will be moved to archive.')) {
-    showNotif('✓ Cohort ' + cohortId + ' deactivated. ' + Math.floor(Math.random() * 50 + 30) + ' employees archived.');
-  }
+  // New: delegate to modal-based deactivation
+  openDeactivateCohortModal(cohortId);
 }
 
 window.renderCalcFailures = function() {};
@@ -5497,26 +5483,7 @@ window.exportTargetFloatingExcel = function() {
 };
 
 // Add to nav
-setTimeout(function() {
-  var govNav = document.getElementById('admin-nav');
-  if (!govNav || document.getElementById('nav-target-float')) return;
-  
-  var tpItem = null;
-  govNav.querySelectorAll('.nav-item').forEach(function(item) {
-    if (item.textContent.includes('Target Plans') || item.textContent.includes('target-plans')) {
-      tpItem = item;
-    }
-  });
-  
-  if (tpItem) {
-    var tfItem = document.createElement('div');
-    tfItem.id = 'nav-target-float';
-    tfItem.className = 'nav-item';
-    tfItem.innerHTML = '<span class="material-symbols-outlined" style="font-size:20px;">group</span>Target Floating';
-    tfItem.onclick = function() { navigate('target-floating'); };
-    tpItem.after(tfItem);
-  }
-}, 600);
+// Target Floating nav item removed (Phase 2 cleanup)
 </script>
 
 <div id="bulk-upload-cohorts-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;align-items:center;justify-content:center;">
@@ -5677,62 +5644,913 @@ function closeEmpDetail() {
   document.getElementById('emp-detail-panel').style.display = 'none';
 }
 
-// ── Cohort wizard ────────────────────────────────────────────────────
-function openCreateCohort() {
-  var w = document.getElementById('cohort-wizard');
-  if (w) { w.style.display = 'flex'; wizardNext(1); }
+// ── Legacy cohort wizard stubs (kept for backward compatibility) ─────
+function openCreateCohort() { openCohortWizard(); }
+function closeWizard() { closeCohortWizard(); }
+function wizardNext(step) { /* replaced by cohortWizardNext */ }
+
+// ══════════════════════════════════════════════════════════════════════
+// PHASE 2: COHORT APPROVAL WORKFLOWS
+// ══════════════════════════════════════════════════════════════════════
+
+// ── Global state ─────────────────────────────────────────────────────
+var currentReviewCohortId = null;
+var currentDeactivateCohortId = null;
+var cohortWizardStep = 1;
+var cohortWizardData = {};
+var cohortEditId = null; // non-null when editing a rejected cohort
+var currentUserBU = 'Motor'; // default; in real app comes from user profile
+
+// ── Demo data ─────────────────────────────────────────────────────────
+var demoCohorts = [
+  { id: 'COH-001', name: 'Motor Q2 2026', bu: 'Motor', zone: ['North', 'South'], territory: ['Delhi', 'Mumbai'],
+    tenurity: ['1-3M','3-6M'], salary_min: 300000, salary_max: 600000, status: 'ACTIVE',
+    profile: 'Agency', sub_profile: 'Standard',
+    created_by: 'admin@pbpartners.in', created_at: '2026-04-01', rm_count: 42, approved_by: 'admin@pbpartners.in' },
+  { id: 'COH-002', name: 'Health Q2 2026', bu: 'Health', zone: ['East', 'West'], territory: ['Kolkata', 'Pune'],
+    tenurity: ['0-1M','1-3M'], salary_min: 250000, salary_max: 500000, status: 'ACTIVE',
+    profile: 'Bancassurance', sub_profile: 'Standard',
+    created_by: 'admin@pbpartners.in', created_at: '2026-04-01', rm_count: 28, approved_by: 'admin@pbpartners.in' },
+  { id: 'COH-003', name: 'Motor Expansion May 2026', bu: 'Motor', zone: ['Central'], territory: ['Nagpur'],
+    tenurity: ['0-1M'], salary_min: 200000, salary_max: 400000, status: 'PENDING_APPROVAL',
+    profile: 'Agency', sub_profile: 'Growth',
+    created_by: 'priya.hr@pbpartners.in', created_at: '2026-05-18', rm_count: 0,
+    rejection_reason: null, requested_at: '2026-05-18T10:30:00' },
+  { id: 'COH-004', name: 'Life South Tier-2', bu: 'Life', zone: ['South'], territory: ['Chennai', 'Coimbatore'],
+    tenurity: ['3-6M','6-9M'], salary_min: 280000, salary_max: 550000, status: 'PENDING_APPROVAL',
+    profile: 'Direct', sub_profile: 'Standard',
+    created_by: 'rajesh.bu@pbpartners.in', created_at: '2026-05-19', rm_count: 0,
+    rejection_reason: null, requested_at: '2026-05-19T14:00:00' },
+  { id: 'COH-005', name: 'CL Premium Segment', bu: 'CL', zone: ['North'], territory: ['Delhi'],
+    tenurity: ['12-18M','18-24M'], salary_min: 500000, salary_max: 900000, status: 'REJECTED',
+    profile: 'Broker', sub_profile: 'Premium',
+    created_by: 'priya.hr@pbpartners.in', created_at: '2026-05-10', rm_count: 0,
+    rejection_reason: 'Salary range too broad for this segment. Please narrow to ₹5L–₹7L.',
+    rejection_category: 'Bad definition', rejected_by: 'admin@pbpartners.in', rejected_at: '2026-05-12' },
+  { id: 'COH-006', name: 'Retail Q1 2026 Legacy', bu: 'Retail', zone: ['West'], territory: ['Mumbai'],
+    tenurity: ['24M+'], salary_min: 400000, salary_max: 800000, status: 'INACTIVE',
+    profile: 'Agency', sub_profile: 'Standard',
+    created_by: 'admin@pbpartners.in', created_at: '2026-01-01', rm_count: 15,
+    deactivated_by: 'admin@pbpartners.in', deactivated_at: '2026-04-01' }
+];
+
+// ── Helpers ────────────────────────────────────────────────────────────
+function getCohortStatusChip(status) {
+  var chips = {
+    'ACTIVE': '<span class="status-chip status-active">&#9679; Active</span>',
+    'PENDING_APPROVAL': '<span class="status-chip status-pending">&#9679; Pending</span>',
+    'REJECTED': '<span class="status-chip status-rejected">&#9679; Rejected</span>',
+    'INACTIVE': '<span class="status-chip status-inactive">&#9679; Inactive</span>',
+    'WITHDRAWN': '<span class="status-chip status-withdrawn">&#9679; Withdrawn</span>',
+    'SUPERSEDED': '<span class="status-chip status-inactive">&#9679; Superseded</span>'
+  };
+  return chips[status] || '<span class="status-chip">' + status + '</span>';
 }
 
-function closeWizard() {
-  var w = document.getElementById('cohort-wizard');
-  if (w) w.style.display = 'none';
+function getAgeBadge(isoString) {
+  if (!isoString) return '';
+  var diff = (Date.now() - new Date(isoString).getTime()) / (1000 * 3600);
+  if (diff < 24) return '<span class="age-fresh">' + Math.round(diff) + 'h</span>';
+  var days = Math.floor(diff / 24);
+  if (days <= 2) return '<span class="age-warn">' + days + 'd</span>';
+  return '<span class="age-overdue">' + days + 'd</span>';
 }
 
-function wizardNext(step) {
-  [1, 2, 3].forEach(function(i) {
-    var panel = document.getElementById('wizard-step-' + i);
-    if (panel) panel.style.display = (i === step) ? 'block' : 'none';
-    var dot = document.getElementById('step' + i + '-dot');
-    if (dot) { dot.className = 'step-dot ' + (i < step ? 'done' : i === step ? 'active' : 'pending'); }
+function fmtCTC(n) {
+  if (!n) return '—';
+  if (n >= 100000) return '₹' + (n / 100000).toFixed(1) + 'L';
+  return '₹' + n.toLocaleString('en-IN');
+}
+
+function genCohortId() {
+  var max = demoCohorts.reduce(function(m, c) {
+    var n = parseInt((c.id || '').replace('COH-', '')) || 0;
+    return Math.max(m, n);
+  }, 0);
+  return 'COH-' + String(max + 1).padStart(3, '0');
+}
+
+function getCurrentUserEmail() {
+  return window.currentUserEmail || 'admin@pbpartners.in';
+}
+
+function isRole(role) {
+  var r = (window.currentUserRole || 'SUPER_ADMIN').toUpperCase();
+  return r === role.toUpperCase();
+}
+
+// ── Cohorts screen render ─────────────────────────────────────────────
+function renderCohortsScreen() {
+  var role = (window.currentUserRole || 'SUPER_ADMIN').toUpperCase();
+  var isSuper = role === 'SUPER_ADMIN';
+  var isAud = role === 'AUDITOR';
+  var email = getCurrentUserEmail();
+
+  // Show/hide create button
+  var btn = document.getElementById('cohort-create-btn');
+  if (btn) btn.style.display = isAud ? 'none' : '';
+
+  // Build tabs
+  var tabs = [];
+  tabs.push({ id: 'all', label: 'All Cohorts' });
+  if (!isSuper && !isAud) tabs.push({ id: 'my-requests', label: 'My Requests' });
+  if (isSuper) tabs.push({ id: 'pending', label: 'Pending Approvals' });
+  tabs.push({ id: 'rejected', label: 'Rejected' });
+  if (isSuper) tabs.push({ id: 'inactive', label: 'Inactive' });
+
+  var tabBar = document.getElementById('cohorts-tab-bar');
+  if (!tabBar) return;
+  tabBar.innerHTML = tabs.map(function(t, i) {
+    return '<div class="tab' + (i === 0 ? ' active' : '') + '" onclick="switchCohortTab(this,\'' + t.id + '\')">' + t.label + '</div>';
+  }).join('');
+
+  renderCohortTab('all');
+}
+
+function switchCohortTab(el, tabId) {
+  document.querySelectorAll('#cohorts-tab-bar .tab').forEach(function(t) { t.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  renderCohortTab(tabId);
+}
+
+function renderCohortTab(tabId) {
+  var role = (window.currentUserRole || 'SUPER_ADMIN').toUpperCase();
+  var email = getCurrentUserEmail();
+  var content = document.getElementById('cohorts-tab-content');
+  if (!content) return;
+
+  var cohorts = demoCohorts.filter(function(c) { return c.status !== 'SUPERSEDED'; });
+
+  if (tabId === 'all') {
+    var rows = cohorts.filter(function(c) { return c.status === 'ACTIVE'; });
+    content.innerHTML = renderAllCohortsTable(rows, role);
+  } else if (tabId === 'my-requests') {
+    var rows = cohorts.filter(function(c) { return c.created_by === email; });
+    content.innerHTML = renderMyRequestsTable(rows, role);
+  } else if (tabId === 'pending') {
+    var rows = cohorts.filter(function(c) { return c.status === 'PENDING_APPROVAL'; });
+    content.innerHTML = renderPendingTable(rows);
+  } else if (tabId === 'rejected') {
+    var rows;
+    if (role === 'SUPER_ADMIN') {
+      rows = cohorts.filter(function(c) { return c.status === 'REJECTED'; });
+    } else {
+      rows = cohorts.filter(function(c) { return c.status === 'REJECTED' && c.created_by === email; });
+    }
+    content.innerHTML = renderRejectedTable(rows, role);
+  } else if (tabId === 'inactive') {
+    var rows = cohorts.filter(function(c) { return c.status === 'INACTIVE'; });
+    content.innerHTML = renderInactiveTable(rows);
+  }
+}
+
+function renderAllCohortsTable(rows, role) {
+  var isSuper = role === 'SUPER_ADMIN';
+  var html = '<div class="card" style="overflow:hidden;"><table><thead><tr>';
+  html += '<th>COHORT ID</th><th>NAME</th><th>BU/FUNCTION</th><th>ZONE</th><th>STATUS</th><th>RMs MAPPED</th><th>CREATED BY</th><th>ACTIONS</th>';
+  html += '</tr></thead><tbody>';
+  if (!rows.length) {
+    html += '<tr><td colspan="8" style="text-align:center;padding:40px;color:#9ca3af;">No active cohorts found</td></tr>';
+  }
+  rows.forEach(function(c) {
+    html += '<tr>';
+    html += '<td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">' + c.id + '</code></td>';
+    html += '<td><strong>' + c.name + '</strong></td>';
+    html += '<td>' + c.bu + '</td>';
+    html += '<td>' + (c.zone || []).join(', ') + '</td>';
+    html += '<td>' + getCohortStatusChip(c.status) + '</td>';
+    html += '<td>' + (c.rm_count || 0) + '</td>';
+    html += '<td style="font-size:12px;color:#6b7280;">' + (c.created_by || '—') + '</td>';
+    html += '<td style="white-space:nowrap;">';
+    html += '<button class="btn-ghost" style="font-size:12px;" onclick="viewCohort(\'' + c.id + '\')">View</button>';
+    if (isSuper) html += '<button class="btn-ghost" style="font-size:12px;color:#dc2626;" onclick="deactivateCohort(\'' + c.id + '\')">Deactivate</button>';
+    html += '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function renderMyRequestsTable(rows, role) {
+  var email = getCurrentUserEmail();
+  var html = '<div class="card" style="overflow:hidden;"><table><thead><tr>';
+  html += '<th>COHORT ID</th><th>NAME</th><th>BU/FUNCTION</th><th>STATUS</th><th>SUBMITTED ON</th><th>ACTIONS</th>';
+  html += '</tr></thead><tbody>';
+  if (!rows.length) {
+    html += '<tr><td colspan="6" style="text-align:center;padding:40px;color:#9ca3af;">You have not submitted any cohort requests yet</td></tr>';
+  }
+  rows.forEach(function(c) {
+    html += '<tr>';
+    html += '<td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">' + c.id + '</code></td>';
+    html += '<td><strong>' + c.name + '</strong></td>';
+    html += '<td>' + c.bu + '</td>';
+    html += '<td>' + getCohortStatusChip(c.status) + '</td>';
+    html += '<td style="font-size:12px;color:#6b7280;">' + (c.created_at || '—') + '</td>';
+    html += '<td style="white-space:nowrap;">';
+    html += '<button class="btn-ghost" style="font-size:12px;" onclick="viewCohort(\'' + c.id + '\')">View</button>';
+    if (c.status === 'PENDING_APPROVAL') {
+      html += '<button class="btn-ghost" style="font-size:12px;color:#92400e;" onclick="withdrawCohort(\'' + c.id + '\')">Withdraw</button>';
+    }
+    if (c.status === 'REJECTED') {
+      html += '<button class="btn-ghost" style="font-size:12px;color:#1e40af;" onclick="editResubmitCohort(\'' + c.id + '\')">Edit &amp; Resubmit</button>';
+    }
+    html += '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function renderPendingTable(rows) {
+  var html = '<div class="card" style="overflow:hidden;"><table><thead><tr>';
+  html += '<th>COHORT ID</th><th>NAME</th><th>BU/FUNCTION</th><th>REQUESTED BY</th><th>REQUESTED</th><th>PENDING FOR</th><th>ACTIONS</th>';
+  html += '</tr></thead><tbody>';
+  if (!rows.length) {
+    html += '<tr><td colspan="7" style="text-align:center;padding:40px;color:#9ca3af;">No cohorts pending approval</td></tr>';
+  }
+  rows.forEach(function(c) {
+    html += '<tr>';
+    html += '<td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">' + c.id + '</code></td>';
+    html += '<td><strong>' + c.name + '</strong></td>';
+    html += '<td>' + c.bu + '</td>';
+    html += '<td style="font-size:12px;">' + (c.created_by || '—') + '</td>';
+    html += '<td style="font-size:12px;color:#6b7280;">' + (c.created_at || '—') + '</td>';
+    html += '<td>' + getAgeBadge(c.requested_at || c.created_at) + '</td>';
+    html += '<td><button class="btn-ghost" style="font-size:12px;color:#1e40af;" onclick="openCohortDrawer(\'' + c.id + '\')">Review →</button></td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function renderRejectedTable(rows, role) {
+  var isSuper = role === 'SUPER_ADMIN';
+  var html = '<div class="card" style="overflow:hidden;"><table><thead><tr>';
+  html += '<th>COHORT ID</th><th>NAME</th><th>BU/FUNCTION</th><th>REJECTED BY</th><th>REASON</th><th>ACTIONS</th>';
+  html += '</tr></thead><tbody>';
+  if (!rows.length) {
+    html += '<tr><td colspan="6" style="text-align:center;padding:40px;color:#9ca3af;">No rejected cohorts</td></tr>';
+  }
+  rows.forEach(function(c) {
+    html += '<tr>';
+    html += '<td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">' + c.id + '</code></td>';
+    html += '<td><strong>' + c.name + '</strong></td>';
+    html += '<td>' + c.bu + '</td>';
+    html += '<td style="font-size:12px;">' + (c.rejected_by || '—') + '</td>';
+    html += '<td style="font-size:12px;color:#6b7280;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + (c.rejection_reason || '') + '">' + (c.rejection_reason ? c.rejection_reason.substring(0, 60) + (c.rejection_reason.length > 60 ? '...' : '') : '—') + '</td>';
+    html += '<td style="white-space:nowrap;">';
+    html += '<button class="btn-ghost" style="font-size:12px;" onclick="viewCohort(\'' + c.id + '\')">View</button>';
+    if (!isSuper) {
+      html += '<button class="btn-ghost" style="font-size:12px;color:#1e40af;" onclick="editResubmitCohort(\'' + c.id + '\')">Edit &amp; Resubmit</button>';
+    }
+    html += '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function renderInactiveTable(rows) {
+  var html = '<div class="card" style="overflow:hidden;"><table><thead><tr>';
+  html += '<th>COHORT ID</th><th>NAME</th><th>BU/FUNCTION</th><th>DEACTIVATED BY</th><th>DEACTIVATED ON</th><th>ACTIONS</th>';
+  html += '</tr></thead><tbody>';
+  if (!rows.length) {
+    html += '<tr><td colspan="6" style="text-align:center;padding:40px;color:#9ca3af;">No inactive cohorts</td></tr>';
+  }
+  rows.forEach(function(c) {
+    html += '<tr>';
+    html += '<td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">' + c.id + '</code></td>';
+    html += '<td><strong>' + c.name + '</strong></td>';
+    html += '<td>' + c.bu + '</td>';
+    html += '<td style="font-size:12px;">' + (c.deactivated_by || '—') + '</td>';
+    html += '<td style="font-size:12px;color:#6b7280;">' + (c.deactivated_at || '—') + '</td>';
+    html += '<td><button class="btn-ghost" style="font-size:12px;" onclick="viewCohort(\'' + c.id + '\')">View</button></td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+// ── View cohort modal ─────────────────────────────────────────────────
+function viewCohort(cohortId) {
+  var c = demoCohorts.find(function(x) { return x.id === cohortId; });
+  if (!c) return;
+  var badge = document.getElementById('cohort-view-status-badge');
+  if (badge) badge.innerHTML = getCohortStatusChip(c.status);
+  var content = document.getElementById('cohort-view-content');
+  if (!content) return;
+  var html = '';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">';
+  var fields = [
+    ['Cohort ID', c.id],
+    ['Name', c.name],
+    ['BU / Function', c.bu],
+    ['Profile', c.profile || '—'],
+    ['Sub-Profile', c.sub_profile || '—'],
+    ['Zones', (c.zone || []).join(', ')],
+    ['Territory', (c.territory || []).join(', ')],
+    ['Annual CTC Range', fmtCTC(c.salary_min) + ' – ' + fmtCTC(c.salary_max)],
+    ['Tenurity', (c.tenurity || []).join(', ')],
+    ['Created By', c.created_by || '—'],
+    ['Created On', c.created_at || '—'],
+    ['RMs Mapped', c.rm_count || 0]
+  ];
+  if (c.approved_by) fields.push(['Approved By', c.approved_by]);
+  if (c.rejected_by) {
+    fields.push(['Rejected By', c.rejected_by]);
+    fields.push(['Rejection Category', c.rejection_category || '—']);
+    fields.push(['Rejection Reason', c.rejection_reason || '—']);
+  }
+  if (c.deactivated_by) {
+    fields.push(['Deactivated By', c.deactivated_by]);
+    fields.push(['Deactivated On', c.deactivated_at || '—']);
+  }
+  html += '</div>';
+  html += '<div style="display:flex;flex-direction:column;">';
+  fields.forEach(function(f) {
+    html += '<div class="drawer-field"><label>' + f[0] + '</label><span>' + f[1] + '</span></div>';
+  });
+  html += '</div>';
+  content.innerHTML = html;
+  document.getElementById('cohort-view-modal').style.display = 'flex';
+}
+
+// ── Deactivate cohort modal ───────────────────────────────────────────
+function openDeactivateCohortModal(cohortId) {
+  var c = demoCohorts.find(function(x) { return x.id === cohortId; });
+  if (!c) return;
+  currentDeactivateCohortId = cohortId;
+  var msg = document.getElementById('cohort-deactivate-msg');
+  if (msg) msg.innerHTML = 'Deactivating <strong>' + c.name + '</strong> will exclude it from future target plans. Active plans referencing this cohort will remain active but cannot be modified.';
+  var reason = document.getElementById('cohort-deactivate-reason');
+  if (reason) reason.value = '';
+  document.getElementById('cohort-deactivate-modal').style.display = 'flex';
+}
+
+function confirmDeactivateCohort() {
+  var c = demoCohorts.find(function(x) { return x.id === currentDeactivateCohortId; });
+  if (!c) return;
+  c.status = 'INACTIVE';
+  c.deactivated_by = getCurrentUserEmail();
+  c.deactivated_at = new Date().toISOString().split('T')[0];
+  c.deactivate_reason = (document.getElementById('cohort-deactivate-reason') || {}).value;
+  document.getElementById('cohort-deactivate-modal').style.display = 'none';
+  renderCohortsScreen();
+  showNotif('✓ Cohort "' + c.name + '" deactivated.');
+  currentDeactivateCohortId = null;
+}
+
+// ── Review Drawer ─────────────────────────────────────────────────────
+function openCohortDrawer(cohortId) {
+  var c = demoCohorts.find(function(x) { return x.id === cohortId; });
+  if (!c) return;
+  currentReviewCohortId = cohortId;
+  var contentEl = document.getElementById('cohort-drawer-content');
+  if (contentEl) contentEl.innerHTML = renderCohortDrawerContent(c);
+  var overlay = document.getElementById('cohort-drawer-overlay');
+  var drawer = document.getElementById('cohort-review-drawer');
+  if (overlay) overlay.style.display = 'block';
+  if (drawer) drawer.classList.add('open');
+}
+
+function closeCohortDrawer() {
+  var overlay = document.getElementById('cohort-drawer-overlay');
+  var drawer = document.getElementById('cohort-review-drawer');
+  if (overlay) overlay.style.display = 'none';
+  if (drawer) drawer.classList.remove('open');
+  currentReviewCohortId = null;
+}
+
+function renderCohortDrawerContent(c) {
+  var now = Date.now();
+  var reqTime = c.requested_at ? new Date(c.requested_at).getTime() : now;
+  var diffH = Math.round((now - reqTime) / 3600000);
+  var pendingStr = diffH < 24 ? diffH + ' hours' : Math.floor(diffH / 24) + ' days';
+
+  var html = '';
+  html += '<div class="drawer-section">';
+  html += '<h4>Cohort Details</h4>';
+  html += '<div class="drawer-field"><label>Name</label><span>' + c.name + '</span></div>';
+  html += '<div class="drawer-field"><label>BU / Function</label><span>' + c.bu + '</span></div>';
+  html += '<div class="drawer-field"><label>Profile</label><span>' + (c.profile || '—') + '</span></div>';
+  html += '<div class="drawer-field"><label>Sub-Profile</label><span>' + (c.sub_profile || '—') + '</span></div>';
+  html += '<div class="drawer-field"><label>Status</label><span>' + getCohortStatusChip(c.status) + '</span></div>';
+  html += '</div>';
+
+  html += '<div class="drawer-section">';
+  html += '<h4>Demographics</h4>';
+  html += '<div class="drawer-field"><label>Zones</label><span>' + (c.zone || []).join(', ') + '</span></div>';
+  html += '<div class="drawer-field"><label>Territory</label><span>' + (c.territory || []).join(', ') + '</span></div>';
+  html += '<div class="drawer-field"><label>Annual CTC Range</label><span>' + fmtCTC(c.salary_min) + ' – ' + fmtCTC(c.salary_max) + '</span></div>';
+  html += '<div class="drawer-field"><label>Tenurity Buckets</label><span>' + (c.tenurity || []).join(', ') + '</span></div>';
+  html += '</div>';
+
+  html += '<div class="drawer-section">';
+  html += '<h4>Request Info</h4>';
+  html += '<div class="drawer-field"><label>Requested By</label><span>' + (c.created_by || '—') + '</span></div>';
+  html += '<div class="drawer-field"><label>Requested On</label><span>' + (c.created_at || '—') + '</span></div>';
+  html += '<div class="drawer-field"><label>Pending For</label><span>' + getAgeBadge(c.requested_at || c.created_at) + ' (' + pendingStr + ')</span></div>';
+  html += '</div>';
+
+  html += '<div class="drawer-section">';
+  html += '<h4>Audit Trail</h4>';
+  html += '<div style="font-size:12px;color:#6b7280;padding:8px 0;border-bottom:1px solid #f3f4f6;">';
+  html += '<span style="color:#374151;font-weight:500;">Submitted for approval</span> by ' + (c.created_by || '—') + ' on ' + (c.created_at || '—');
+  html += '</div>';
+  html += '</div>';
+
+  if (c.justification) {
+    html += '<div class="drawer-section">';
+    html += '<h4>Justification</h4>';
+    html += '<p style="font-size:13px;color:#374151;margin:0;">' + c.justification + '</p>';
+    html += '</div>';
+  }
+
+  return html;
+}
+
+// ── Approve cohort ────────────────────────────────────────────────────
+function openApproveCohortModal() {
+  var c = demoCohorts.find(function(x) { return x.id === currentReviewCohortId; });
+  if (!c) return;
+  var nameEl = document.getElementById('cohort-approve-name');
+  if (nameEl) nameEl.textContent = c.name;
+  var comment = document.getElementById('cohort-approve-comment');
+  if (comment) comment.value = '';
+  document.getElementById('cohort-approve-modal').style.display = 'flex';
+}
+
+function closeApproveCohortModal() {
+  document.getElementById('cohort-approve-modal').style.display = 'none';
+}
+
+function confirmApproveCohort() {
+  var c = demoCohorts.find(function(x) { return x.id === currentReviewCohortId; });
+  if (!c) return;
+  c.status = 'ACTIVE';
+  c.approved_by = getCurrentUserEmail();
+  c.approved_at = new Date().toISOString();
+  closeCohortDrawer();
+  closeApproveCohortModal();
+  renderCohortsScreen();
+  showNotif('✓ Cohort "' + c.name + '" approved and activated. Requester notified.');
+}
+
+// ── Reject cohort ─────────────────────────────────────────────────────
+function openRejectCohortModal() {
+  var c = demoCohorts.find(function(x) { return x.id === currentReviewCohortId; });
+  if (!c) return;
+  var nameEl = document.getElementById('cohort-reject-name');
+  if (nameEl) nameEl.textContent = c.name;
+  var cat = document.getElementById('cohort-reject-category');
+  if (cat) cat.value = '';
+  var reason = document.getElementById('cohort-reject-reason');
+  if (reason) reason.value = '';
+  var cnt = document.getElementById('cohort-reject-char-count');
+  if (cnt) cnt.textContent = '0 / 40 min';
+  var catErr = document.getElementById('cohort-reject-cat-err');
+  if (catErr) catErr.style.display = 'none';
+  var reasonErr = document.getElementById('cohort-reject-reason-err');
+  if (reasonErr) reasonErr.style.display = 'none';
+  document.getElementById('cohort-reject-modal').style.display = 'flex';
+}
+
+function closeRejectCohortModal() {
+  document.getElementById('cohort-reject-modal').style.display = 'none';
+}
+
+function updateRejectCharCount() {
+  var reason = (document.getElementById('cohort-reject-reason') || {}).value || '';
+  var cnt = document.getElementById('cohort-reject-char-count');
+  if (cnt) cnt.textContent = reason.length + ' / 40 min';
+  cnt.style.color = reason.length >= 40 ? '#059669' : '#9ca3af';
+}
+
+function confirmRejectCohort() {
+  var cat = (document.getElementById('cohort-reject-category') || {}).value || '';
+  var reason = (document.getElementById('cohort-reject-reason') || {}).value || '';
+  var valid = true;
+  var catErr = document.getElementById('cohort-reject-cat-err');
+  var reasonErr = document.getElementById('cohort-reject-reason-err');
+  if (!cat) { if (catErr) catErr.style.display = ''; valid = false; } else { if (catErr) catErr.style.display = 'none'; }
+  if (reason.length < 40) { if (reasonErr) reasonErr.style.display = ''; valid = false; } else { if (reasonErr) reasonErr.style.display = 'none'; }
+  if (!valid) return;
+  var c = demoCohorts.find(function(x) { return x.id === currentReviewCohortId; });
+  if (!c) return;
+  c.status = 'REJECTED';
+  c.rejection_category = cat;
+  c.rejection_reason = reason;
+  c.rejected_by = getCurrentUserEmail();
+  c.rejected_at = new Date().toISOString().split('T')[0];
+  closeCohortDrawer();
+  closeRejectCohortModal();
+  renderCohortsScreen();
+  showNotif('Cohort "' + c.name + '" sent back to requester.');
+}
+
+// ── Withdraw cohort ───────────────────────────────────────────────────
+function withdrawCohort(cohortId) {
+  var c = demoCohorts.find(function(x) { return x.id === cohortId; });
+  if (!c) return;
+  if (!confirm('Withdraw "' + c.name + '"? This will remove it from Super Admin\'s review queue.')) return;
+  c.status = 'WITHDRAWN';
+  renderCohortsScreen();
+  showNotif('Request withdrawn. You can submit a new cohort anytime.');
+}
+
+// ── Edit & Resubmit ───────────────────────────────────────────────────
+function editResubmitCohort(cohortId) {
+  var c = demoCohorts.find(function(x) { return x.id === cohortId; });
+  if (!c) return;
+  cohortEditId = cohortId;
+  openCohortWizard(c);
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// COHORT CREATE WIZARD
+// ══════════════════════════════════════════════════════════════════════
+
+var cohortWizardState = {};
+
+function openCohortWizard(editData) {
+  cohortWizardStep = 1;
+  cohortEditId = editData ? editData.id : null;
+  cohortWizardState = editData ? {
+    name: editData.name || '',
+    bu: editData.bu || '',
+    profile: editData.profile || '',
+    sub_profile: editData.sub_profile || '',
+    justification: editData.justification || '',
+    zone: editData.zone || [],
+    territory: (editData.territory || []).join(', '),
+    salary_min: editData.salary_min || 200000,
+    salary_max: editData.salary_max || 500000,
+    tenurity: editData.tenurity || []
+  } : { zone: [], tenurity: [], salary_min: 200000, salary_max: 500000 };
+
+  var titleEl = document.getElementById('cohort-wizard-title');
+  if (titleEl) titleEl.textContent = cohortEditId ? 'Edit & Resubmit Cohort' : 'Create Cohort';
+  var modal = document.getElementById('cohort-create-modal');
+  if (modal) modal.style.display = 'flex';
+  renderCohortWizardStep(1);
+  updateWizardStepIndicator(1);
+  var backBtn = document.getElementById('cohort-wizard-back');
+  if (backBtn) backBtn.style.display = 'none';
+  var nextBtn = document.getElementById('cohort-wizard-next');
+  if (nextBtn) nextBtn.textContent = 'Next →';
+}
+
+function closeCohortWizard() {
+  // Check if any data entered
+  var hasData = cohortWizardState.name || (cohortWizardState.zone && cohortWizardState.zone.length);
+  if (hasData && cohortWizardStep < 3) {
+    if (!confirm('Discard unsaved changes?')) return;
+  }
+  document.getElementById('cohort-create-modal').style.display = 'none';
+  cohortWizardState = {};
+  cohortEditId = null;
+}
+
+function updateWizardStepIndicator(step) {
+  var steps = document.querySelectorAll('#cohort-wizard-steps .step');
+  steps.forEach(function(s, i) {
+    var n = i + 1;
+    s.classList.remove('active', 'completed');
+    if (n < step) s.classList.add('completed');
+    else if (n === step) s.classList.add('active');
   });
 }
 
-function createCohortDone() {
-  var name = document.getElementById('cohort-name').value || 'Unnamed';
-  var func = document.getElementById('cohort-function').value || 'Motor';
-  var startDate = document.getElementById('cohort-start-date').value || '2026-04-01';
-  var endDate = document.getElementById('cohort-end-date').value || '2026-06-30';
-  var status = document.getElementById('cohort-status').value || 'Active (immediate)';
+function renderCohortWizardStep(step) {
+  var content = document.getElementById('cohort-wizard-content');
+  if (!content) return;
+  var role = (window.currentUserRole || 'SUPER_ADMIN').toUpperCase();
+  var isBU = role === 'BU_ADMIN';
 
-  var today = new Date();
-  var dd = String(today.getDate()).padStart(2, '0');
-  var mm = String(today.getMonth() + 1).padStart(2, '0');
-  var yyyy = today.getFullYear();
-  var dateStr = dd + mm + yyyy;
+  if (step === 1) {
+    var buVal = isBU ? currentUserBU : (cohortWizardState.bu || '');
+    var buReadonly = isBU ? 'readonly style="background:#f3f4f6;color:#6b7280;"' : '';
 
-  var tbodies = document.querySelectorAll('#screen-cohorts tbody');
-  var cohortTbody = tbodies[tbodies.length - 1];
-  var existingRows = cohortTbody ? cohortTbody.rows.length : 0;
-  var cohortNo = 'PC-' + dateStr + '-' + String(existingRows + 1).padStart(2, '0');
+    var rejBanner = '';
+    if (cohortEditId) {
+      var orig = demoCohorts.find(function(x) { return x.id === cohortEditId; });
+      if (orig && orig.rejection_reason) {
+        rejBanner = '<div class="rejection-banner"><strong>Resubmitting rejected cohort</strong>Rejection reason: ' + orig.rejection_reason + '</div>';
+      }
+    }
 
-  if (cohortTbody) {
-    var newRow = document.createElement('tr');
-    var statusBadge = status.includes('Active') ? '<span class="badge badge-active">&#9679; Active</span>' : '<span class="badge badge-pending">&#9679; Future</span>';
-    newRow.innerHTML = '<td><code style="font-size:12px;background:#f2f4f6;padding:2px 8px;border-radius:6px;">' + cohortNo + '</code></td>' +
-      '<td><strong>' + name + '</strong></td>' +
-      '<td>' + func + '</td>' +
-      '<td>' + new Date(startDate).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric'}) + '</td>' +
-      '<td>' + new Date(endDate).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric'}) + '</td>' +
-      '<td>' + statusBadge + '</td>' +
-      '<td>8</td>' +
-      '<td><span style="background:#adf1ca;color:#003521;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">Y &#10003; Defined</span></td>' +
-      '<td style="white-space:nowrap;"><button class="btn-ghost" style="font-size:12px;" onclick="showNotif(\'Viewing ' + cohortNo + '\')">View</button><button class="btn-ghost" style="font-size:12px;color:#e65100;" onclick="deactivateCohort(\'' + cohortNo + '\')">Deactivate</button></td>';
-    cohortTbody.insertBefore(newRow, cohortTbody.firstChild);
+    content.innerHTML = rejBanner + [
+      '<div style="display:flex;flex-direction:column;gap:14px;">',
+      '<div>',
+      '  <label class="label">Cohort Name <span style="color:red">*</span></label>',
+      '  <input id="cwiz-name" class="input" placeholder="e.g. Motor Q3 2026 North" value="' + (cohortWizardState.name || '') + '" oninput="cohortWizardState.name=this.value" style="width:100%;"/>',
+      '  <div id="cwiz-name-err" style="color:red;font-size:12px;display:none;margin-top:4px;">Name must be 3–80 characters</div>',
+      '</div>',
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">',
+      '  <div>',
+      '    <label class="label">BU / Function <span style="color:red">*</span></label>',
+      '    <select id="cwiz-bu" class="input" ' + (isBU ? 'disabled' : 'onchange="cohortWizardState.bu=this.value"') + ' style="width:100%;">',
+      '      <option value="">Select BU...</option>',
+      '      <option value="Motor"' + (buVal === 'Motor' ? ' selected' : '') + '>Motor</option>',
+      '      <option value="Health"' + (buVal === 'Health' ? ' selected' : '') + '>Health</option>',
+      '      <option value="Life"' + (buVal === 'Life' ? ' selected' : '') + '>Life</option>',
+      '      <option value="CL"' + (buVal === 'CL' ? ' selected' : '') + '>CL</option>',
+      '      <option value="Retail"' + (buVal === 'Retail' ? ' selected' : '') + '>Retail</option>',
+      '    </select>',
+      '    <div id="cwiz-bu-err" style="color:red;font-size:12px;display:none;margin-top:4px;">BU / Function is required</div>',
+      '  </div>',
+      '  <div>',
+      '    <label class="label">Profile <span style="color:red">*</span></label>',
+      '    <select id="cwiz-profile" class="input" onchange="cohortWizardState.profile=this.value;updateSubProfileOptions()" style="width:100%;">',
+      '      <option value="">Select Profile...</option>',
+      '      <option value="Agency"' + (cohortWizardState.profile === 'Agency' ? ' selected' : '') + '>Agency</option>',
+      '      <option value="Bancassurance"' + (cohortWizardState.profile === 'Bancassurance' ? ' selected' : '') + '>Bancassurance</option>',
+      '      <option value="Direct"' + (cohortWizardState.profile === 'Direct' ? ' selected' : '') + '>Direct</option>',
+      '      <option value="Broker"' + (cohortWizardState.profile === 'Broker' ? ' selected' : '') + '>Broker</option>',
+      '    </select>',
+      '    <div id="cwiz-profile-err" style="color:red;font-size:12px;display:none;margin-top:4px;">Profile is required</div>',
+      '  </div>',
+      '</div>',
+      '<div>',
+      '  <label class="label">Sub-Profile</label>',
+      '  <select id="cwiz-sub-profile" class="input" onchange="cohortWizardState.sub_profile=this.value" style="width:100%;">',
+      '    <option value="">Select Profile first</option>',
+      '  </select>',
+      '</div>',
+      '<div>',
+      '  <label class="label">Justification</label>',
+      '  <textarea id="cwiz-justification" placeholder="Why is this cohort needed?" style="width:100%;min-height:72px;" oninput="cohortWizardState.justification=this.value">' + (cohortWizardState.justification || '') + '</textarea>',
+      '</div>',
+      '</div>'
+    ].join('');
+    if (isBU) cohortWizardState.bu = currentUserBU;
+    if (cohortWizardState.profile) setTimeout(updateSubProfileOptions, 50);
+
+  } else if (step === 2) {
+    var zones = ['North', 'South', 'East', 'West', 'Central'];
+    var zoneCheckboxes = zones.map(function(z) {
+      var checked = (cohortWizardState.zone || []).indexOf(z) !== -1 ? 'checked' : '';
+      return '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-right:12px;"><input type="checkbox" ' + checked + ' value="' + z + '" onchange="toggleZone(this.value,this.checked)"> ' + z + '</label>';
+    }).join('');
+
+    var tenurityCheckboxes = TENURITY_BUCKETS.map(function(b) {
+      var checked = (cohortWizardState.tenurity || []).indexOf(b.value) !== -1 ? 'checked' : '';
+      return '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-right:12px;margin-bottom:6px;"><input type="checkbox" ' + checked + ' value="' + b.value + '" onchange="toggleTenurity(this.value,this.checked)"> ' + b.label + '</label>';
+    }).join('');
+
+    content.innerHTML = [
+      '<div style="display:flex;flex-direction:column;gap:16px;">',
+      '<div>',
+      '  <label class="label">Zone <span style="color:red">*</span></label>',
+      '  <div style="margin-top:6px;">' + zoneCheckboxes + '</div>',
+      '  <div id="cwiz-zone-err" style="color:red;font-size:12px;display:none;margin-top:4px;">At least one zone is required</div>',
+      '</div>',
+      '<div>',
+      '  <label class="label">Territory (comma-separated)</label>',
+      '  <input id="cwiz-territory" class="input" placeholder="e.g. Delhi, Mumbai, Pune" value="' + (cohortWizardState.territory || '') + '" oninput="cohortWizardState.territory=this.value" style="width:100%;"/>',
+      '</div>',
+      '<div>',
+      '  <label class="label">Annual CTC Range <span style="color:red">*</span></label>',
+      '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;">',
+      '    <div>',
+      '      <label style="font-size:11px;color:#6b7280;">From (₹)</label>',
+      '      <input id="cwiz-ctc-from" type="number" class="input" min="200000" max="1000000" placeholder="e.g. 300000" value="' + (cohortWizardState.salary_min || 200000) + '" oninput="cohortWizardState.salary_min=parseInt(this.value)||0" style="width:100%;"/>',
+      '    </div>',
+      '    <div>',
+      '      <label style="font-size:11px;color:#6b7280;">To (₹)</label>',
+      '      <input id="cwiz-ctc-to" type="number" class="input" min="200000" max="1000000" placeholder="e.g. 600000" value="' + (cohortWizardState.salary_max || 500000) + '" oninput="cohortWizardState.salary_max=parseInt(this.value)||0" style="width:100%;"/>',
+      '    </div>',
+      '  </div>',
+      '  <div id="cwiz-ctc-err" style="color:red;font-size:12px;display:none;margin-top:4px;">Invalid CTC range. Min ₹2L, Max ₹10L, From must be less than To.</div>',
+      '</div>',
+      '<div>',
+      '  <label class="label">Tenurity Buckets <span style="color:red">*</span></label>',
+      '  <div style="margin-top:6px;display:flex;flex-wrap:wrap;">' + tenurityCheckboxes + '</div>',
+      '  <div id="cwiz-ten-err" style="color:red;font-size:12px;display:none;margin-top:4px;">At least one tenurity bucket is required</div>',
+      '</div>',
+      '</div>'
+    ].join('');
+
+  } else if (step === 3) {
+    var role = (window.currentUserRole || 'SUPER_ADMIN').toUpperCase();
+    var isSuper = role === 'SUPER_ADMIN';
+    var roleNote = isSuper
+      ? '<div style="background:#d1fae5;border:1px solid #6ee7b7;border-radius:8px;padding:10px 14px;font-size:13px;color:#065f46;margin-top:16px;">Submitting as Super Admin. This cohort will be <strong>auto-approved and activated immediately</strong>.</div>'
+      : '<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:13px;color:#92400e;margin-top:16px;">Submitting as ' + role.replace('_', ' ') + '. This cohort will <strong>go for Super Admin review</strong>.</div>';
+    var nextBtn = document.getElementById('cohort-wizard-next');
+    if (nextBtn) nextBtn.textContent = isSuper ? 'Create & Activate' : 'Submit for Approval';
+
+    content.innerHTML = [
+      '<h4 style="font-size:13px;font-weight:700;color:#374151;margin:0 0 12px;">Review your cohort definition</h4>',
+      '<div style="background:#f8f9fc;border:1px solid #e5e7eb;border-radius:10px;padding:16px;">',
+      '<div class="drawer-field"><label>Name</label><span>' + (cohortWizardState.name || '—') + '</span></div>',
+      '<div class="drawer-field"><label>BU / Function</label><span>' + (cohortWizardState.bu || '—') + '</span></div>',
+      '<div class="drawer-field"><label>Profile</label><span>' + (cohortWizardState.profile || '—') + '</span></div>',
+      '<div class="drawer-field"><label>Sub-Profile</label><span>' + (cohortWizardState.sub_profile || '—') + '</span></div>',
+      '<div class="drawer-field"><label>Zones</label><span>' + ((cohortWizardState.zone || []).join(', ') || '—') + '</span></div>',
+      '<div class="drawer-field"><label>Territory</label><span>' + (cohortWizardState.territory || '—') + '</span></div>',
+      '<div class="drawer-field"><label>CTC Range</label><span>' + fmtCTC(cohortWizardState.salary_min) + ' – ' + fmtCTC(cohortWizardState.salary_max) + '</span></div>',
+      '<div class="drawer-field"><label>Tenurity</label><span>' + ((cohortWizardState.tenurity || []).join(', ') || '—') + '</span></div>',
+      '</div>',
+      roleNote
+    ].join('');
+  }
+}
+
+function updateSubProfileOptions() {
+  var profile = (document.getElementById('cwiz-profile') || {}).value || cohortWizardState.profile || '';
+  var subProfileMap = {
+    'Agency': ['Standard', 'Growth', 'Senior'],
+    'Bancassurance': ['Standard', 'Premium'],
+    'Direct': ['Standard', 'Key Account'],
+    'Broker': ['Standard', 'Premium', 'Corporate']
+  };
+  var options = subProfileMap[profile] || [];
+  var sel = document.getElementById('cwiz-sub-profile');
+  if (!sel) return;
+  if (!options.length) {
+    sel.innerHTML = '<option value="">Select Profile first</option>';
+    return;
+  }
+  sel.innerHTML = '<option value="">Select Sub-Profile...</option>' + options.map(function(o) {
+    return '<option value="' + o + '"' + (cohortWizardState.sub_profile === o ? ' selected' : '') + '>' + o + '</option>';
+  }).join('');
+}
+
+function toggleZone(zone, checked) {
+  cohortWizardState.zone = cohortWizardState.zone || [];
+  if (checked) {
+    if (cohortWizardState.zone.indexOf(zone) === -1) cohortWizardState.zone.push(zone);
+  } else {
+    cohortWizardState.zone = cohortWizardState.zone.filter(function(z) { return z !== zone; });
+  }
+}
+
+function toggleTenurity(bucket, checked) {
+  cohortWizardState.tenurity = cohortWizardState.tenurity || [];
+  if (checked) {
+    if (cohortWizardState.tenurity.indexOf(bucket) === -1) cohortWizardState.tenurity.push(bucket);
+  } else {
+    cohortWizardState.tenurity = cohortWizardState.tenurity.filter(function(t) { return t !== bucket; });
+  }
+}
+
+function cohortWizardNext() {
+  if (cohortWizardStep === 1) {
+    if (!validateCohortWizardStep1()) return;
+    cohortWizardStep = 2;
+    renderCohortWizardStep(2);
+    updateWizardStepIndicator(2);
+    var backBtn = document.getElementById('cohort-wizard-back');
+    if (backBtn) backBtn.style.display = '';
+    var nextBtn = document.getElementById('cohort-wizard-next');
+    if (nextBtn) nextBtn.textContent = 'Next →';
+  } else if (cohortWizardStep === 2) {
+    if (!validateCohortWizardStep2()) return;
+    cohortWizardStep = 3;
+    renderCohortWizardStep(3);
+    updateWizardStepIndicator(3);
+  } else if (cohortWizardStep === 3) {
+    submitCohort(cohortWizardState);
+  }
+}
+
+function cohortWizardBack() {
+  if (cohortWizardStep > 1) {
+    cohortWizardStep--;
+    renderCohortWizardStep(cohortWizardStep);
+    updateWizardStepIndicator(cohortWizardStep);
+    if (cohortWizardStep === 1) {
+      var backBtn = document.getElementById('cohort-wizard-back');
+      if (backBtn) backBtn.style.display = 'none';
+    }
+    var nextBtn = document.getElementById('cohort-wizard-next');
+    if (nextBtn) nextBtn.textContent = 'Next →';
+  }
+}
+
+function validateCohortWizardStep1() {
+  var name = (document.getElementById('cwiz-name') || {}).value || '';
+  var bu = (document.getElementById('cwiz-bu') || {}).value || cohortWizardState.bu || '';
+  var profile = (document.getElementById('cwiz-profile') || {}).value || '';
+  var valid = true;
+
+  cohortWizardState.name = name;
+  cohortWizardState.bu = bu;
+  cohortWizardState.profile = profile;
+  cohortWizardState.sub_profile = (document.getElementById('cwiz-sub-profile') || {}).value || '';
+  cohortWizardState.justification = (document.getElementById('cwiz-justification') || {}).value || '';
+
+  var nameErr = document.getElementById('cwiz-name-err');
+  if (!name || name.length < 3 || name.length > 80) {
+    if (nameErr) nameErr.style.display = '';
+    valid = false;
+  } else { if (nameErr) nameErr.style.display = 'none'; }
+
+  var buErr = document.getElementById('cwiz-bu-err');
+  if (!bu) {
+    if (buErr) buErr.style.display = '';
+    valid = false;
+  } else { if (buErr) buErr.style.display = 'none'; }
+
+  var profileErr = document.getElementById('cwiz-profile-err');
+  if (!profile) {
+    if (profileErr) profileErr.style.display = '';
+    valid = false;
+  } else { if (profileErr) profileErr.style.display = 'none'; }
+
+  return valid;
+}
+
+function validateCohortWizardStep2() {
+  var zones = cohortWizardState.zone || [];
+  var ctcFrom = cohortWizardState.salary_min || 0;
+  var ctcTo = cohortWizardState.salary_max || 0;
+  var tenurity = cohortWizardState.tenurity || [];
+  var valid = true;
+
+  var zoneErr = document.getElementById('cwiz-zone-err');
+  if (!zones.length) {
+    if (zoneErr) zoneErr.style.display = '';
+    valid = false;
+  } else { if (zoneErr) zoneErr.style.display = 'none'; }
+
+  var ctcErr = document.getElementById('cwiz-ctc-err');
+  if (ctcFrom < 200000 || ctcTo > 1000000 || ctcFrom >= ctcTo) {
+    if (ctcErr) ctcErr.style.display = '';
+    valid = false;
+  } else { if (ctcErr) ctcErr.style.display = 'none'; }
+
+  var tenErr = document.getElementById('cwiz-ten-err');
+  if (!tenurity.length) {
+    if (tenErr) tenErr.style.display = '';
+    valid = false;
+  } else { if (tenErr) tenErr.style.display = 'none'; }
+
+  return valid;
+}
+
+function submitCohort(data) {
+  var role = (window.currentUserRole || 'SUPER_ADMIN').toUpperCase();
+  var isSuper = role === 'SUPER_ADMIN';
+  var email = getCurrentUserEmail();
+  var newId = genCohortId();
+  var status = isSuper ? 'ACTIVE' : 'PENDING_APPROVAL';
+
+  // If resubmitting, mark old cohort as SUPERSEDED
+  if (cohortEditId) {
+    var old = demoCohorts.find(function(x) { return x.id === cohortEditId; });
+    if (old) old.status = 'SUPERSEDED';
   }
 
-  closeWizard();
-  showNotif('✓ Cohort ' + cohortNo + ' created — 8 sub-cohorts saved');
+  var newCohort = {
+    id: newId,
+    name: data.name,
+    bu: data.bu,
+    profile: data.profile,
+    sub_profile: data.sub_profile,
+    justification: data.justification || '',
+    zone: data.zone || [],
+    territory: (data.territory || '').split(',').map(function(t) { return t.trim(); }).filter(Boolean),
+    salary_min: data.salary_min || 200000,
+    salary_max: data.salary_max || 500000,
+    tenurity: data.tenurity || [],
+    status: status,
+    created_by: email,
+    created_at: new Date().toISOString().split('T')[0],
+    rm_count: 0,
+    requested_at: new Date().toISOString()
+  };
+
+  if (cohortEditId) {
+    newCohort.parent_request_id = cohortEditId;
+  }
+  if (isSuper) {
+    newCohort.approved_by = email;
+    newCohort.approved_at = new Date().toISOString();
+  }
+
+  demoCohorts.push(newCohort);
+
+  document.getElementById('cohort-create-modal').style.display = 'none';
+  cohortWizardState = {};
+  cohortEditId = null;
+  renderCohortsScreen();
+
+  if (isSuper) {
+    showNotif('✓ Cohort "' + data.name + '" created and activated.');
+  } else {
+    showNotif('Cohort "' + data.name + '" submitted for approval.');
+  }
 }
+
+// Hook navigate to init cohorts screen
+(function() {
+  var _prevNav = window.navigate;
+  window.navigate = function(screen) {
+    _prevNav && _prevNav(screen);
+    if (screen === 'cohorts') {
+      setTimeout(renderCohortsScreen, 50);
+    }
+  };
+})();
 
 // ── Target plans filter ──────────────────────────────────────────────
 function filterPlans(el, status) {
