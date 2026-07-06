@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "attendance-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
+      "cwd": "/Users/shwetabhwalter/Downloads/files (2)/Attendance_Capture_Project"
+    },
+    {
+      "name": "brand-engine-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "5191", "--strictPort"],
+      "port": 5191,
+      "cwd": "/Users/shwetabhwalter/Downloads/files (2)/partner-brand-engine-demo"
+    },
+    {
+      "name": "phoenix-call-audit",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "5183", "--strictPort"],
+      "port": 5183,
+      "cwd": "/Users/shwetabhwalter/Downloads/files (2)/phoenix-call-audit"
+    }
+  ]
+}
