@@ -1,7 +1,8 @@
 # Partner Brand Engine — Product Requirements Document
 
 **Product:** Agent Brand Pages & Local Discovery Platform for PB Partners
-**Version:** 1.1 · **Date:** 6 July 2026 · **Status:** Draft for review
+**Version:** 1.2 · **Date:** 7 July 2026 · **Status:** Draft for review
+**Changelog v1.2:** new **F7 Content Engine** (customer-page content architecture: plans-by-LOB, city insurance pulse, claim stories, guides/blog syndication widget, call-transcript Q&A mining, insurer spotlight, AI weekly digest — with a freshness-cadence matrix), new **F8 Partner Launch Journey** (guided onboarding + weekly follow-up rhythm), demo redesigned on the Editorial Finance DLS with PBpartners brand hues.
 **Changelog v1.1:** review growth/drip engine expanded (F2), updates-feed design deepened (F3), AI intro tone system (F4), partner analytics for DAU, AI Office (3-person call-center positioning), address-safety policy (locality + landmark only, calls-first), Phase 2 GMB Ops Backend scoped, own-telephony assumption, demo build referenced.
 
 ---
@@ -165,6 +166,33 @@ Upgrade of today's My Brand screen. Design goal: **a reason to open the app ever
 
 ---
 
+### F7 — Content Engine: what fills the customer page, and what keeps it fresh
+
+The page is a **content stack**, not a profile. Each block has its own source, its own refresh clock, and its own uniqueness axis (agent / city / time). A copycat can clone the template; they cannot clone the data feeding it.
+
+| # | Block | Source | Refresh | Unique by |
+|---|---|---|---|---|
+| 1 | **Plans by line of business** (HDFC-style product depth: comprehensive/zero-dep/TP for motor, floater/top-up/senior for health, term/ROP for life…) | PB-approved product matrix, **filtered to the LOBs the agent actually writes** + seasonal hooks (monsoon → engine-protect) | Quarterly matrix + seasonal hooks monthly | Agent × season |
+| 2 | **Insurance Guides widget** | The existing pbpartners.com blog, auto-syndicated: 3 articles **filtered by the agent's LOB mix + city**, one flagged as "[Agent]'s pick" (one-tap co-sign in app). Canonical stays on `/articles` — no duplicate content; the widget adds weekly change + two-way internal links (articles ↔ advisor pages = authority flow both directions) | Weekly, automatic | Agent × week |
+| 3 | **City Insurance Pulse** | Auto-generated monthly block from PB's own demand data: "2,400+ bike policies due for renewal in Haldwani this month", seasonal risk notes, query trends | Monthly, automatic | City × month — *uncopyable; it's our data* |
+| 4 | **Claim stories** | Structured cards from claims-assistance events (amount band, claim type, settlement TAT, "PB verified" chip; customer consent captured at NPS touchpoint) | Per claim supported | Agent — social proof no competitor page has |
+| 5 | **Q&A mined from call recordings** | Masked-call transcripts (F5) mined for real questions asked in that locality → AI-drafted answers → agent one-tap approval → published FAQ | Continuous | Agent × locality — compounding long-tail (the highest-ceiling lever) |
+| 6 | **Insurer spotlight** | "Plans [agent] placed most this month" from actual sales mix | Monthly, automatic | Agent × month |
+| 7 | **AI weekly digest post** | Auto-composed recap: "This week at Rohit's desk — 12 policies, 3 claims supported, top question answered" | Weekly, zero effort | Agent × week |
+| 8 | Reviews incl. voice notes (F2) | Customers | Continuous | Agent |
+| 9 | Updates feed: HQ tiles, agent posts, milestones, festival calendar (F3) | HQ + agent | ≥1/week guaranteed | Agent |
+| 10 | AI intro + FAQs with tone (F4) | Generated, approved | On change | Agent |
+
+**Design guarantee:** every page changes meaningfully **at least weekly with zero writing by anyone** (blocks 2, 3, 6, 7 are fully automatic), and every block is either agent-specific, city-specific, or month-specific — the uniqueness Google and LLMs actually measure.
+
+### F8 — Partner Launch Journey (onboarding + follow-up)
+
+A guided 6-step launch flow in the app, then a habit loop — because an unlaunched or abandoned page is the #1 supply risk:
+
+1. **Claim your page** (pre-filled from KYC) → 2. **Add photo** ("pages with a real photo get 2× more calls") → 3. **Pick intro voice** (F4 tone studio) → 4. **Verify call number** (30-sec test call on PB telephony) → 5. **Get first review** (2 asks auto-suggested from recent policies) → 6. **Go live on Google** (unlocks when the first review lands — the completeness gate made tangible).
+
+Progress ring + "1 step to go" framing (goal-gradient); each step names its payoff, not its task. **After launch — the weekly rhythm** (follow-up habits, ~10 min/week): Monday approve the PB post (1 min) · after every sale ask for review (1 tap, app-triggered) · same-day callback on missed page calls ("leads called within 4 hours convert 3× better") · monthly one office photo (Maps ranking). RM gets a copy of the checklist and calls if the partner stalls 3 days.
+
 ## 5. Phase 2 — scoped (build after Phase 1 flywheel is live)
 
 ### P2-A · GMB Ops Backend (internal console + partner flows)
@@ -257,7 +285,7 @@ PII: customer numbers used for review solicitation and call masking under existi
 
 ## 10. Demo
 
-Interactive mobile prototype at `partner-brand-engine-demo/` (React + Vite, phone-frame screens matching current app design language, real PBpartners logos, dummy data for Haldwani/Sikar/Jaipur/Indore/Nashik): Partner Brand Hub (Brand Pulse + analytics + lead inbox), Reviews & drip queue, Updates composer with moderation states, AI Intro tone studio, AI Office, GMB Manager (P2 preview), and the customer-facing brand page + city hub. Run: `npm run dev` from that directory.
+Interactive mobile prototype at `partner-brand-engine-demo/` (React + Vite, built on the Editorial Finance DLS — no-line tonal layering, Manrope/Inter, pill controls, Material Symbols — with PBpartners brand hues; real logos; dummy Haldwani data). Ten screens: **Launch Journey (F8)**, Brand Hub, Analytics & Leads, Reviews & Drip, Updates Feed, AI Intro Studio, AI Office, GMB Manager (P2 preview), plus the customer-facing **Advisor Page with the full F7 content stack** (plans-by-LOB, city pulse, claim stories, guides widget) and City Hub. Run: `npm run dev` from that directory.
 
 ## 11. Open questions
 

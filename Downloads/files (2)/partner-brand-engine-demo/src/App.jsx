@@ -1,22 +1,23 @@
 import { useState } from 'react'
 import { StatusBar } from './ui.jsx'
-import { BrandHub, Analytics, Reviews, Updates, IntroStudio, AiOffice, GmbManager } from './screens/partner.jsx'
+import { LaunchJourney, BrandHub, Analytics, Reviews, Updates, IntroStudio, AiOffice, GmbManager } from './screens/partner.jsx'
 import { PublicPage, CityHub } from './screens/customer.jsx'
 
 const SCREENS = [
-  { id: 'hub', label: 'Brand Hub', group: 'Partner app', C: BrandHub, note: 'My Brand v2 — Brand Pulse score, daily stats, action queue. The DAU driver.' },
+  { id: 'launch', label: 'Launch Journey', group: 'Partner app', C: LaunchJourney, note: 'Guided onboarding — 6 steps to go live on Google, then the weekly follow-up rhythm.' },
+  { id: 'hub', label: 'Brand Hub', group: 'Partner app', C: BrandHub, note: 'My Brand v2 — Brand Pulse score, one next-best-action, daily stats. The DAU driver.' },
   { id: 'analytics', label: 'Analytics & Leads', group: 'Partner app', C: Analytics, note: 'Lead inbox with masked-call recordings and the search queries that found you.' },
   { id: 'reviews', label: 'Reviews & Drip', group: 'Partner app', C: Reviews, note: 'One-tap review asks with auto-reminders, caps, and milestone gamification.' },
   { id: 'updates', label: 'Updates Feed', group: 'Partner app', C: Updates, note: 'HQ tiles auto-drafted + own posts, with AI moderation states (incl. address safety).' },
   { id: 'intro', label: 'AI Intro Studio', group: 'Partner app', C: IntroStudio, note: 'Tone picker — 6 voices, grounded facts only, Hindi auto-variant.' },
   { id: 'office', label: 'AI Office', group: 'Partner app', C: AiOffice, note: '“A free 3-person call center”: sourcing, advisory, service executives.' },
   { id: 'gmb', label: 'Google Business', group: 'Partner app', C: GmbManager, note: 'Phase 2 preview — photo checklist, video verification, RM calling campaign.' },
-  { id: 'page', label: 'Advisor Page', group: 'Customer view', C: PublicPage, note: 'The public SEO page — call-first CTAs, locality + landmark only (no door address).' },
+  { id: 'page', label: 'Advisor Page', group: 'Customer view', C: PublicPage, note: 'The public SEO page — plans by product line, city pulse, claim stories, guides widget, call-first CTAs, locality only (no door address).' },
   { id: 'cityhub', label: 'City Hub', group: 'Customer view', C: CityHub, note: 'The lattice page that ranks for “insurance agent in <city>” queries.' },
 ]
 
 export default function App() {
-  const [active, setActive] = useState('hub')
+  const [active, setActive] = useState('launch')
   const screen = SCREENS.find((s) => s.id === active)
   const Comp = screen.C
   const groups = ['Partner app', 'Customer view']
@@ -50,10 +51,10 @@ export default function App() {
 
       <div className="shrink-0 self-center">
         <div className="bg-[#081a33] rounded-[52px] p-[10px] shadow-2xl" style={{ width: 392 }}>
-          <div className="bg-white rounded-[42px] overflow-hidden relative">
+          <div className="bg-canvas rounded-[42px] overflow-hidden relative">
             <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-6 bg-[#081a33] rounded-full z-30" aria-hidden="true" />
             <StatusBar />
-            <div className="h-[708px] overflow-y-auto no-scrollbar flex flex-col bg-white" key={active}>
+            <div className="h-[708px] overflow-y-auto no-scrollbar flex flex-col bg-canvas" key={active}>
               <div className="flex-1 flex flex-col"><Comp go={setActive} /></div>
             </div>
           </div>

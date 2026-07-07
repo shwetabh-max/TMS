@@ -1,23 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #0065ff;
-  --color-brand-dark: #0052d4;
-  --color-navy: #0d2d55;
-  --color-tint: #eff5ff;
-  --color-tint-2: #e3eeff;
-  --color-ink: #1c2b3a;
-  --color-sub: #64748b;
-  --color-line: #e6ecf4;
+  /* PBpartners brand mapped onto the Editorial Finance token system */
+  --color-brand: #0065ff;       /* primary — used sparingly, the only loud color */
+  --color-brand-press: #0052d4;
+  --color-navy: #0d2d55;        /* headline accents, hero gradient end */
+  --color-canvas: #f7f9fc;      /* base surface */
+  --color-cont-low: #eef2f8;    /* secondary areas / stat tiles */
+  --color-cont: #e6ebf4;        /* input tracks, deeper wells */
+  --color-card: #ffffff;        /* hero / actionable cards */
+  --color-ink: #191c1e;         /* primary text — never pure black */
+  --color-body: #434654;
+  --color-sub: #4f5f7b;         /* muted / eyebrows */
+  --color-grow: #04693f;        /* growth text */
+  --color-grow-chip: #d9f6e5;   /* growth chip bg */
+  --color-fall: #ba1a1a;
+  --color-fall-chip: #ffdad6;
   --color-wa: #16a34a;
-  --color-gold: #f5a623;
-  --color-warn: #ea580c;
-  --color-danger: #dc2626;
-  --font-display: "Poppins", system-ui, sans-serif;
+  --color-gold: #b07508;
+  --color-gold-chip: #fdf0d4;
+  --font-display: "Manrope", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
 
 html { font-family: var(--font-body); }
+
+.msi {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal; font-style: normal;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1; display: inline-block; vertical-align: middle;
+  user-select: none; white-space: nowrap; direction: ltr;
+  -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
+}
+.msi-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+/* Ambient elevation — shadows only for floating / hero elements */
+.shadow-ambient { box-shadow: 0 32px 48px -4px rgba(25, 28, 30, 0.05); }
+.shadow-float { box-shadow: 0 16px 40px -8px rgba(25, 28, 30, 0.10); }
+.shadow-nav { box-shadow: 0 -4px 32px rgba(25, 28, 30, 0.05); }
+
+.glass { background: rgba(247, 249, 252, 0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }

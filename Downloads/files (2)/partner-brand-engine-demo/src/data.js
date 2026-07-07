@@ -123,3 +123,71 @@ export const faqs = [
   { q: 'My bike policy expired last month. Can I still renew?', a: 'Yes — expired two wheeler policies can be renewed after a quick inspection. Rohit arranges this in Haldwani, usually within a day. Riding uninsured is illegal, so call before you ride.' },
   { q: 'Which insurers can Rohit quote from?', a: 'As a PBPartners advisor he compares plans across 51+ insurers for motor, health, life and commercial vehicles, and recommends from a PB-approved product list.' },
 ]
+
+/* ---------- Content engine v2 (customer page depth) ---------- */
+
+export const planSections = [
+  {
+    lob: 'Two Wheeler', icon: 'two_wheeler', color: '#0065ff',
+    plans: ['Comprehensive', 'Third-Party', 'Zero-Dep add-on'],
+    hook: 'Renew in 10 minutes on call — even if your policy expired.',
+  },
+  {
+    lob: 'Car', icon: 'directions_car', color: '#7c5cd4',
+    plans: ['Comprehensive', 'Zero-Dep', 'Engine Protect', 'NCB Protect'],
+    hook: 'Monsoon tip: engine-protect matters in Haldwani. Ask Rohit.',
+  },
+  {
+    lob: 'Health', icon: 'ecg_heart', color: '#e2571f',
+    plans: ['Family Floater', 'Top-up Cover', 'Senior Citizen'],
+    hook: 'Cashless network hospitals across Nainital district.',
+  },
+  {
+    lob: 'Term Life', icon: 'family_restroom', color: '#04693f',
+    plans: ['Term Plan', 'Return of Premium', 'Life + Critical Illness'],
+    hook: 'Income protection for your family, in your language.',
+  },
+  {
+    lob: 'Commercial Vehicle', icon: 'local_shipping', color: '#b07508',
+    plans: ['Goods Carrier', 'Passenger Carrier', 'Tractor'],
+    hook: 'Fleet or single truck — permits and claims handled.',
+  },
+]
+
+export const articles = [
+  { title: 'Bike insurance expired? Here is exactly what to do', cat: 'Two Wheeler', read: '4 min', pick: true },
+  { title: 'Zero-dep vs comprehensive: what actually pays at claim time', cat: 'Car', read: '6 min' },
+  { title: 'How much health cover does a family of 4 need in 2026?', cat: 'Health', read: '5 min' },
+]
+
+export const cityPulse = {
+  month: 'July',
+  rows: [
+    { icon: 'two_wheeler', text: '2,400+ bike policies come up for renewal in Haldwani this month' },
+    { icon: 'rainy', text: 'Monsoon season: engine-protect queries are rising across Uttarakhand' },
+    { icon: 'ecg_heart', text: 'Health top-up interest in Nainital district is up 18% this quarter' },
+  ],
+}
+
+export const claimStories = [
+  { amount: '₹48,000', type: 'Two wheeler accident claim', insurer: 'settled in 6 days', when: 'May 2026' },
+  { amount: '₹2.1 L', type: 'Health hospitalisation (cashless)', insurer: 'approved in 4 hours', when: 'Mar 2026' },
+]
+
+/* ---------- Partner launch journey ---------- */
+
+export const launchSteps = [
+  { t: 'Claim your page', s: 'Your details are pre-filled from KYC', state: 'done', time: '' },
+  { t: 'Add your photo', s: 'Pages with a real photo get 2× more calls', state: 'done', time: '' },
+  { t: 'Pick your intro voice', s: 'Friendly · chosen in AI Studio', state: 'done', time: '' },
+  { t: 'Verify your call number', s: 'Test call from PB telephony — 30 seconds', state: 'done', time: '' },
+  { t: 'Get your first review', s: '2 asks sent · Vaibhav usually replies by evening', state: 'active', time: '1 tap' },
+  { t: 'Go live on Google', s: 'Unlocks when your first review lands', state: 'locked', time: '' },
+]
+
+export const weeklyRhythm = [
+  { icon: 'campaign', t: 'Monday · approve the PB post', s: 'One tap. Keeps your page active for Google.', time: '1 min' },
+  { icon: 'rate_review', t: 'After every sale · ask for a review', s: 'The app reminds you the moment a policy is issued.', time: '1 tap' },
+  { icon: 'call', t: 'Same day · return missed page calls', s: 'Leads called back within 4 hours convert 3× better.', time: '5 min' },
+  { icon: 'photo_camera', t: 'Monthly · add one office photo', s: 'Fresh photos boost your Google Maps ranking.', time: '2 min' },
+]
